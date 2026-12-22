@@ -1,0 +1,126 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T23:05:13Z"
+ },
+ "title": "Guitar practice app design",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1030,
+   "title": "Today",
+   "expand": "fill"
+  },
+  "Songs.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1150,
+   "title": "Songs",
+   "expand": "fill"
+  },
+  "Song.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "title": "Song, 言って。",
+   "expand": "fill"
+  },
+  "Find.dc.html": {
+   "x": 0,
+   "y": 1270,
+   "w": 1440,
+   "h": 900,
+   "title": "Practice, find it",
+   "expand": "fill"
+  },
+  "Echo.dc.html": {
+   "x": 1520,
+   "y": 1270,
+   "w": 1440,
+   "h": 900,
+   "title": "Practice, echo it",
+   "expand": "fill"
+  },
+  "Loop.dc.html": {
+   "x": 3040,
+   "y": 1270,
+   "w": 1440,
+   "h": 900,
+   "title": "Practice, loop it",
+   "expand": "fill"
+  },
+  "AddSong.dc.html": {
+   "x": 0,
+   "y": 2290,
+   "w": 1440,
+   "h": 720,
+   "title": "Add a song",
+   "expand": "fill"
+  },
+  "MarkSong.dc.html": {
+   "x": 1520,
+   "y": 2290,
+   "w": 1440,
+   "h": 720,
+   "title": "Add a song, mark the sections",
+   "expand": "fill"
+  },
+  "Skills.dc.html": {
+   "x": 3040,
+   "y": 2290,
+   "w": 1440,
+   "h": 1030,
+   "title": "Skills",
+   "expand": "fill"
+  },
+  "GuitarCheck.dc.html": {
+   "x": 0,
+   "y": 3440,
+   "w": 1440,
+   "h": 800,
+   "title": "Guitar check",
+   "expand": "fill"
+  },
+  "Review.dc.html": {
+   "x": 4560,
+   "y": 1270,
+   "w": 1440,
+   "h": 900,
+   "title": "Practice, review",
+   "expand": "fill"
+  },
+  "WorkOut.dc.html": {
+   "x": 1520,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "title": "Add a song, work it out by ear",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Songs.dc.html",
+  "Song.dc.html",
+  "Find.dc.html",
+  "Echo.dc.html",
+  "Loop.dc.html",
+  "AddSong.dc.html",
+  "MarkSong.dc.html",
+  "Skills.dc.html",
+  "GuitarCheck.dc.html",
+  "Review.dc.html",
+  "WorkOut.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

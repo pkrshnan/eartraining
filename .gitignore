@@ -1,0 +1,5 @@
+node_modules/
+*.tmp
+
+# Guitar check results and recordings. Private, and made on this computer.
+/data

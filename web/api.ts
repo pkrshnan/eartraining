@@ -1,7 +1,8 @@
-// Saves check results and recordings through the local server. Nothing leaves this computer.
+// Loads and saves practice results through the local server. Nothing leaves this computer.
 
 import type { Delay } from "./audio/measure-delay";
 import type { Result } from "./lib/check";
+import type { Attempt } from "./lib/review";
 
 export interface SavedCheck {
   input: string;
@@ -22,8 +23,20 @@ export async function saveClip(id: string, name: string, wav: ArrayBuffer): Prom
   await send(`/api/checks/${id}/clips/${name}`, "audio/wav", wav);
 }
 
-async function send(url: string, type: string, body: BodyInit): Promise<void> {
-  const response = await fetch(url, { method: "PUT", headers: { "content-type": type }, body });
+export async function loadAttempts(): Promise<Attempt[]> {
+  const response = await fetch("/api/attempts");
+  if (!response.ok) {
+    throw new Error(`Loading failed: ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function saveAttempt(attempt: Attempt): Promise<void> {
+  await send("/api/attempts", "application/json", JSON.stringify(attempt), "POST");
+}
+
+async function send(url: string, type: string, body: BodyInit, method = "PUT"): Promise<void> {
+  const response = await fetch(url, { method, headers: { "content-type": type }, body });
   if (!response.ok) {
     throw new Error(`Saving failed: ${response.status}`);
   }

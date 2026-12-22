@@ -1,8 +1,9 @@
-// Serves the app on this computer only, and saves what the guitar check hears under `data/`.
+// Serves the app on this computer only, and saves practice results under `data/`.
 
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import index from "../web/index.html";
+import { addAttempt, parseAttempt, readAttempts } from "./attempts";
 
 export interface Options {
   port: number;
@@ -23,6 +24,13 @@ export async function createServer({ port, dataPath }: Options) {
       "/": index,
       "/capture-worklet.js": () =>
         new Response(worklet, { headers: { "content-type": "text/javascript" } }),
+      "/api/attempts": {
+        GET: async (request) =>
+          isLocal(request)
+            ? Response.json(await readAttempts(dataPath))
+            : new Response("Forbidden", { status: 403 }),
+        POST: (request) => saveAttempt(request, dataPath),
+      },
       "/api/checks/:id": {
         PUT: (request) =>
           save(request, "application/json", CHECK_ID.test(request.params.id), () =>
@@ -41,6 +49,18 @@ export async function createServer({ port, dataPath }: Options) {
     },
     fetch: () => new Response("Not found", { status: 404 }),
   });
+}
+
+async function saveAttempt(request: Request, dataPath: string): Promise<Response> {
+  if (!isFromApp(request)) {
+    return new Response("Forbidden", { status: 403 });
+  }
+  const attempt = parseAttempt(await request.json().catch(() => null));
+  if (attempt === null) {
+    return new Response("Bad request", { status: 400 });
+  }
+  await addAttempt(dataPath, attempt);
+  return new Response(null, { status: 204 });
 }
 
 async function save(
@@ -63,9 +83,14 @@ async function save(
 
 /** Other websites open in the browser must not be able to write files here. */
 function isFromApp(request: Request): boolean {
-  const { host, hostname, protocol } = new URL(request.url);
-  const local = hostname === "localhost" || hostname === "127.0.0.1";
-  return local && request.headers.get("origin") === `${protocol}//${host}`;
+  const { host, protocol } = new URL(request.url);
+  return isLocal(request) && request.headers.get("origin") === `${protocol}//${host}`;
+}
+
+/** A website can point its own name at this computer, so the name asked for is checked too. */
+function isLocal(request: Request): boolean {
+  const { hostname } = new URL(request.url);
+  return hostname === "localhost" || hostname === "127.0.0.1";
 }
 
 async function buildWorklet(): Promise<string> {

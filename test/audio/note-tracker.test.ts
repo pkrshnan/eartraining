@@ -42,11 +42,21 @@ describe("NoteTracker", () => {
     expect(notes.map((note) => note.midi)).toEqual(run);
   });
 
-  // Misses 4 of 12 when the last note rings into the next. Tune it on recordings of a real
-  // guitar, before Echo it and Loop it need it; the pick click in these tests is made up.
-  test.todo("keeps up with eighth notes at 180 bpm", () => {
+  test("keeps up with eighth notes at 180 bpm", () => {
     const notes = listen(play(inTurn(run, 1 / 6), 3, 48_000), 48_000);
     expect(notes.map((note) => note.midi)).toEqual(run);
+  });
+
+  test("hears notes that flow into each other without a pick", () => {
+    const notes = [57, 60, 62, 60, 57, 64];
+    const samples = new Float32Array(48_000 * 2.2);
+    let phase = 0;
+    for (let i = 4800; i < samples.length; i++) {
+      const midi = notes[Math.min(notes.length - 1, Math.floor((i - 4800) / 14_400))] ?? 57;
+      phase += (2 * Math.PI * 440 * 2 ** ((midi - 69) / 12)) / 48_000;
+      samples[i] = 0.1 * (Math.sin(phase) + 0.5 * Math.sin(2 * phase) + 0.3 * Math.sin(3 * phase));
+    }
+    expect(listen(samples, 48_000).map((note) => note.midi)).toEqual(notes);
   });
 
   test("reports when the string was picked and is sure within 100 ms", () => {

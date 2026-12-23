@@ -1,7 +1,8 @@
 // Turns a stream of short audio chunks into notes. A note starts with a pick: the sound suddenly
 // gets louder, or brighter when the last note is still ringing. It is reported once its pitch has
 // held still, so the noisy attack and the end of the previous note don't count. Each pick reports
-// at most one note.
+// at most one note. Hammer-ons and pull-offs have no pick, so a clear change of pitch while the
+// string is still loud counts as a new note too.
 
 import { nearestNote } from "../lib/notes";
 import { rms, SILENCE_DB, toDb } from "./level";
@@ -37,6 +38,12 @@ const PICK_GAP_SECONDS = 0.08;
 const STEADY_FRAMES = 4;
 const STEADY_CENTS = 35;
 const GIVE_UP_SECONDS = 0.6;
+/** A new note without a pick must differ by this much, more than a bend's first moments. */
+const CHANGE_CENTS = 80;
+/** And be this close to the last note's loudness, or it's another string ringing on. */
+const CHANGE_DROP_DB = 9;
+/** Overtones of a fading string, which can be taken for it: an octave, a twelfth, two octaves. */
+const OVERTONES = [12, 19, 24];
 const LOOK_BACK_CHUNKS = 5;
 /** The quietest a pick can be, and how far it must stand above the background noise. */
 const FLOOR_DB = -55;
@@ -51,6 +58,8 @@ export class NoteTracker {
   private pickedAt: number | null = null;
   private lastPick = Number.NEGATIVE_INFINITY;
   private steady: number[] = [];
+  private last: { midi: number; levelDb: number } | null = null;
+  private changing: { midi: number; frames: number; from: number } | null = null;
 
   constructor(
     private readonly sampleRate: number,
@@ -66,7 +75,12 @@ export class NoteTracker {
     const audible = levelDb > this.gateDb();
     const pitch = audible ? this.detect(this.window, this.sampleRate) : null;
     const clear = pitch !== null && isNote(pitch) ? pitch : null;
-    const heard = this.settle(clear, at + chunk.length);
+    const heard =
+      this.settle(clear, at + chunk.length) ?? this.noticeChange(clear, levelDb, at, chunk.length);
+    if (heard !== null) {
+      this.last = { midi: heard.midi, levelDb };
+      this.changing = null;
+    }
     const note = clear === null ? null : nearestNote(clear.frequency);
     return { live: { levelDb, noiseDb: this.noiseDb, audible, note }, heard };
   }
@@ -126,6 +140,34 @@ export class NoteTracker {
       return null;
     }
     return this.agree(pitch, pickedAt, now);
+  }
+
+  /** A note that began without a pick: the pitch moved and stayed there, still loud. */
+  private noticeChange(
+    pitch: Pitch | null,
+    levelDb: number,
+    at: number,
+    length: number,
+  ): HeardNote | null {
+    const { last } = this;
+    if (this.pickedAt !== null || pitch === null || last === null) {
+      this.changing = null;
+      return null;
+    }
+    const { midi, cents } = nearestNote(pitch.frequency);
+    const moved = Math.abs((midi - last.midi) * 100 + cents) >= CHANGE_CENTS;
+    const overtone = OVERTONES.includes(Math.abs(midi - last.midi));
+    if (!moved || overtone || levelDb < last.levelDb - CHANGE_DROP_DB) {
+      this.changing = null;
+      return null;
+    }
+    const same = this.changing?.midi === midi ? this.changing : { midi, frames: 0, from: at };
+    this.changing = { ...same, frames: same.frames + 1 };
+    const { frames, from } = this.changing;
+    const { clarity } = pitch;
+    return frames < STEADY_FRAMES
+      ? null
+      : { midi, cents, clarity, pickedAt: from, knownAt: at + length };
   }
 
   private agree(pitch: Pitch, pickedAt: number, now: number): HeardNote | null {

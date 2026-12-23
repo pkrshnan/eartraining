@@ -12,7 +12,8 @@ import { EchoSession } from "./lib/echo-session";
 import { isOver } from "./lib/find";
 import { FindSession } from "./lib/find-session";
 import { Guitar } from "./lib/guitar";
-import { usePage } from "./lib/page";
+import { isLessonRunning, LessonSession } from "./lib/lesson-session";
+import { type Page, usePage } from "./lib/page";
 import { PracticeLog } from "./lib/practice-log";
 import { useStore } from "./lib/store";
 import { TunerSession } from "./lib/tuner-session";
@@ -20,26 +21,35 @@ import { TunerSession } from "./lib/tuner-session";
 function App() {
   const page = usePage();
   // Made once, so the connection and any progress survive moving between pages.
-  const { guitar, log, tuner, check, find, echo } = useMemo(createSessions, []);
+  const { guitar, log, tuner, check, find, lessons, echo } = useMemo(createSessions, []);
   useEffect(() => void log.load(), [log]);
-  // A run fills the page, so there's nothing to do but play.
-  const finding = useStore(find.store).run;
-  const echoing = useStore(echo.store).run;
-  const running =
-    (page === "fretboard" && finding !== null && !isOver(finding)) ||
-    (page === "ear" && echoing !== null && !isEchoOver(echoing));
+  const running = useRunning(page, { find, lessons, echo });
   return (
     <div class="app">
       {running ? null : <Sidebar page={page} />}
       <main>
         {page === "today" ? <Today guitar={guitar} tuner={tuner} find={find} /> : null}
         {page === "fretboard" ? <Fretboard guitar={guitar} session={find} /> : null}
-        {page === "ear" ? <Ear guitar={guitar} session={echo} /> : null}
+        {page === "ear" ? <Ear guitar={guitar} lessons={lessons} echo={echo} /> : null}
         {page === "tuner" ? <Tuner guitar={guitar} session={tuner} /> : null}
         {page === "check" ? <GuitarCheck guitar={guitar} session={check} /> : null}
       </main>
     </div>
   );
+}
+
+/** Whether something is being practised. It fills the page, so the sidebar makes way. */
+function useRunning(
+  page: Page,
+  { find, lessons, echo }: Pick<ReturnType<typeof createSessions>, "find" | "lessons" | "echo">,
+): boolean {
+  const finding = useStore(find.store).run;
+  const learning = isLessonRunning(useStore(lessons.store));
+  const echoing = useStore(echo.store).run;
+  if (page === "fretboard") {
+    return finding !== null && !isOver(finding);
+  }
+  return page === "ear" && (learning || (echoing !== null && !isEchoOver(echoing)));
 }
 
 function createSessions() {
@@ -51,6 +61,7 @@ function createSessions() {
     tuner: new TunerSession(guitar),
     check: new CheckSession(guitar),
     find: new FindSession(guitar, log),
+    lessons: new LessonSession(guitar, log),
     echo: new EchoSession(guitar, log),
   };
 }

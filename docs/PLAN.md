@@ -110,7 +110,7 @@ You paste a YouTube link, and the app helps you build a way to practise the song
 
 A web page running on your computer that does the live listening in the browser. No Python helper for now: its main job was analysing audio files, which YouTube replaces. You hear yourself through the Scarlett's direct monitor.
 
-Steps 0 to 2 are built, with a tuner added. Find it doesn't ask by sound or degree yet, and Echo it is only in A minor.
+Steps 0 to 2 are built, with a tuner added. Find it doesn't ask by sound or degree yet. The Ear page starts with three lessons that lead up to Echo it: find one note, find the key, and hear notes in a key. Echo it uses minor keys only.
 
 | Order | Build | Why now |
 |---|---|---|

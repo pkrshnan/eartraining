@@ -7,7 +7,7 @@ Built so far:
 
 - **Today**: connects the guitar, then shows the note you play and everywhere else it is on the neck
 - **Fretboard**: names a note to find on a string, times you, and brings notes back for review
-- **Ear**: plays a short phrase in A minor for you to play back, with six levels
+- **Ear**: four steps, each with levels: find one note by ear, find the key of a loop, know a note by how it feels in the key, then play back phrases
 - **Tuner**: follows the string you play and marks each one done
 - **Guitar check**: plays through every fret to see whether the app hears each one correctly
 

@@ -1,41 +1,46 @@
 import { describe, expect, test } from "bun:test";
 import {
   countAsRight,
-  degreeOf,
   type EchoRun,
   firstWrong,
   hearEcho,
   isEchoOver,
   LEVELS,
-  levelFrom,
   listen,
   makePhrase,
   nextPhrase,
-  phraseItem,
   phraseOf,
-  ROOT,
   startEcho,
-  weakSounds,
 } from "../../web/lib/echo";
-import type { Attempt } from "../../web/lib/review";
+import { degreeOf, type Key } from "../../web/lib/keys";
+import { weakSounds } from "../../web/lib/sounds";
+
+const ROOT = 57;
+const A_MINOR: Key = { root: ROOT, mode: "minor" };
 
 function playAll(run: EchoRun, midis: number[]): EchoRun {
   return midis.reduce(hearEcho, listen(run));
 }
 
 function runOf(phrase: number[]): EchoRun {
-  return { ...startEcho(0, []), phrases: [phrase, phrase] };
+  return { ...startEcho(0, A_MINOR, []), phrases: [phrase, phrase] };
 }
 
 describe("echo it", () => {
   test("names notes by their place in the key", () => {
-    expect([57, 60, 64, 69, 55].map(degreeOf)).toEqual(["1", "♭3", "5", "1", "♭7"]);
+    expect([57, 60, 64, 69, 55].map((midi) => degreeOf(midi, A_MINOR))).toEqual([
+      "1",
+      "♭3",
+      "5",
+      "1",
+      "♭7",
+    ]);
   });
 
   test("phrases use the level's notes and never repeat one straight away", () => {
     for (const level of LEVELS) {
       for (let i = 0; i < 200; i++) {
-        const phrase = makePhrase(level, [], Math.random);
+        const phrase = makePhrase(level, ROOT, [], Math.random);
         expect(phrase).toHaveLength(level.notes);
         expect(phrase.every((midi) => level.steps.includes(midi - ROOT))).toBe(true);
         expect(phrase.every((midi, n) => midi !== phrase[n - 1])).toBe(true);
@@ -44,8 +49,8 @@ describe("echo it", () => {
   });
 
   test("even the easiest phrases can't be predicted from the last one", () => {
-    const { phrases } = startEcho(0, [], Math.random);
-    const longer = Array.from({ length: 20 }, () => startEcho(0, []).phrases).flat();
+    const { phrases } = startEcho(0, A_MINOR, [], Math.random);
+    const longer = Array.from({ length: 20 }, () => startEcho(0, A_MINOR, []).phrases).flat();
     expect(new Set(longer.map(String)).size).toBeGreaterThan(2);
     expect(phrases.every((phrase, i) => String(phrase) !== String(phrases[i - 1]))).toBe(true);
   });
@@ -53,7 +58,7 @@ describe("echo it", () => {
   test("notes missed before turn up more often", () => {
     const level = LEVELS[3] ?? LEVELS[0];
     const count = (focus: number[]) =>
-      Array.from({ length: 400 }, () => (level ? makePhrase(level, focus, Math.random) : []))
+      Array.from({ length: 400 }, () => (level ? makePhrase(level, ROOT, focus, Math.random) : []))
         .flat()
         .filter((midi) => midi === ROOT + 5).length;
     expect(count([5])).toBeGreaterThan(count([]) * 1.4);
@@ -85,20 +90,10 @@ describe("echo it", () => {
     expect(isEchoOver(nextPhrase(after))).toBe(true);
   });
 
-  test("8 of 10 in one run opens the next level", () => {
-    const attempts = (run: string, level: number, right: number): Attempt[] =>
-      Array.from({ length: 10 }, (_, i) => ({
-        id: `${run}-${i}`,
-        item: phraseItem(level),
-        session: 1,
-        at: "2026-12-22T10:00:00Z",
-        right: i < right,
-        seconds: null,
-      }));
-    expect(levelFrom([])).toBe(0);
-    expect(levelFrom([...attempts("a", 0, 7), ...attempts("b", 0, 7)])).toBe(0);
-    expect(levelFrom(attempts("a", 0, 8))).toBe(1);
-    expect(levelFrom(attempts("a", LEVELS.length - 1, 10))).toBe(LEVELS.length - 1);
+  test("a run starts by finding home, in any octave", () => {
+    const start = startEcho(0, A_MINOR, []);
+    expect(hearEcho(start, 60)).toMatchObject({ phase: "home", notHome: 60 });
+    expect(hearEcho(start, 45).phase).toBe("playing");
   });
 
   test("knows which sounds were missed", () => {
@@ -109,6 +104,6 @@ describe("echo it", () => {
       ["sound:minor:7", known],
       ["note:6:0", missed],
     ]);
-    expect(weakSounds(memories)).toEqual([3]);
+    expect(weakSounds(memories, "minor")).toEqual([3]);
   });
 });

@@ -16,7 +16,7 @@ export function TopBar({ title, done, total, onStop }: Props) {
           <path d="M4 4l10 10M14 4L4 14" />
         </svg>
       </button>
-      <strong>{title}</strong>
+      <strong class="run-title">{title}</strong>
       <div class="steps" aria-hidden="true">
         {steps.map((step) => (
           <span key={step} class={step < done ? "step done" : "step"} />

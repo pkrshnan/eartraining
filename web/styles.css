@@ -691,3 +691,93 @@ dd {
   color: var(--text-2);
   font-size: var(--type-footnote);
 }
+
+.answers .untried {
+  border-color: var(--line-3);
+}
+
+.levels {
+  display: inline-flex;
+  gap: 2px;
+  margin: 28px 0 6px;
+  padding: 3px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+}
+
+.levels legend {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.levels button {
+  min-width: 44px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.levels button[aria-pressed="true"] {
+  background: var(--control);
+  color: var(--text);
+}
+
+.phrase {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: center;
+  gap: 64px;
+}
+
+/* Room for two lines, so the page doesn't jump when the answer is longer than the question. */
+.phrase h1 {
+  min-height: 2.6em;
+}
+
+.lanes {
+  width: 100%;
+  max-height: 340px;
+}
+
+.lanes line {
+  stroke: var(--line-2);
+}
+
+.degree {
+  fill: var(--text);
+  font-size: 17px;
+}
+
+.quiet {
+  fill: var(--text-2);
+  font-size: var(--type-body);
+}
+
+.block {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.block-label {
+  fill: var(--text);
+  font-size: var(--type-footnote);
+  font-weight: 500;
+  text-anchor: middle;
+}
+
+.block.right {
+  fill: var(--good);
+  stroke: var(--good);
+}
+
+.block.wrong {
+  stroke: var(--bad);
+}

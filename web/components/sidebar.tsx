@@ -14,6 +14,9 @@ export function Sidebar({ page }: { page: Page }) {
         <Item to="fretboard" name="Fretboard" page={page}>
           <path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13M6.5 3v12M11.5 3v12" />
         </Item>
+        <Item to="ear" name="Ear" page={page}>
+          <path d="M6 13.5c1.5 2 4 1.5 4-1 0-2 3.5-2.5 3.5-6a4.5 4.5 0 0 0-9 0M7 7a2 2 0 0 1 4 0" />
+        </Item>
         <Item to="tuner" name="Tuner" page={page}>
           <path d="M2.5 13a6.5 6.5 0 0 1 13 0M9 13l2.5-5M2.5 13h13" />
         </Item>

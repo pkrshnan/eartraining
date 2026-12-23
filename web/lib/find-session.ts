@@ -4,7 +4,6 @@ import {
   advance,
   hearNote,
   isAnswered,
-  isOver,
   itemOf,
   newPrompts,
   nextPitch,
@@ -141,8 +140,4 @@ export function progressOf(attempts: Attempt[], now = new Date()): Progress {
   const memories = remember(attempts);
   const due = reviewPrompts(memories, sessionAt(attempts, now));
   return { memories, due, next: nextPitch(memories) };
-}
-
-export function isRunning(view: FindView): boolean {
-  return view.run !== null && !isOver(view.run);
 }

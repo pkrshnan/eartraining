@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "preact/hooks";
 
-export type Page = "today" | "fretboard" | "tuner" | "check";
+export type Page = "today" | "fretboard" | "ear" | "tuner" | "check";
 
 export const PAGE_TITLES: Record<Page, string> = {
   today: "Today",
   fretboard: "Fretboard",
+  ear: "Ear",
   tuner: "Tuner",
   check: "Guitar check",
 };

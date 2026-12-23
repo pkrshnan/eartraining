@@ -61,6 +61,9 @@ function Ready({ tuner, find }: { tuner: TunerSession; find: FindSession }) {
         <a class={inTune ? "primary" : "secondary"} href="#/fretboard">
           Practise the fretboard
         </a>
+        <a class="secondary" href="#/ear">
+          Train your ear
+        </a>
       </div>
     </>
   );

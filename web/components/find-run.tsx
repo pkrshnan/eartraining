@@ -10,6 +10,7 @@ import { midiAt, noteName, type Position } from "../lib/notes";
 import { useStore } from "../lib/store";
 import { Connect, Problem, useConnected } from "./connect";
 import { type Mark, Neck } from "./neck";
+import { TopBar } from "./top-bar";
 
 interface Props {
   guitar: Guitar;
@@ -22,34 +23,14 @@ export function FindRun({ guitar, session, run }: Props) {
   useEffect(() => session.listen(), [session]);
   return (
     <div class="run">
-      <TopBar run={run} onStop={() => session.stop()} />
+      <TopBar
+        title={runTitle(run)}
+        done={run.answers.length}
+        total={run.prompts.length}
+        onStop={() => session.stop()}
+      />
       {connected ? <Asking session={session} run={run} /> : <Connect guitar={guitar} />}
     </div>
-  );
-}
-
-function TopBar({ run, onStop }: { run: Run; onStop: () => void }) {
-  return (
-    <header>
-      <button type="button" class="close" aria-label="Stop" onClick={onStop}>
-        <svg aria-hidden="true" viewBox="0 0 18 18">
-          <path d="M4 4l10 10M14 4L4 14" />
-        </svg>
-      </button>
-      <strong>{runTitle(run)}</strong>
-      <div class="steps" aria-hidden="true">
-        {run.prompts.map((prompt, index) => (
-          <span
-            // Repeats share a prompt, so the place in the run is the only key.
-            key={`${itemOf(prompt)} ${index}`}
-            class={index < run.answers.length ? "step done" : "step"}
-          />
-        ))}
-      </div>
-      <span class="count">
-        {run.at + 1} of {run.prompts.length}
-      </span>
-    </header>
   );
 }
 

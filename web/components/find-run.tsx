@@ -3,27 +3,27 @@
 import { useEffect } from "preact/hooks";
 import { median } from "../audio/delay";
 import { type Answer, firstAnswers, isAnswered, itemOf, type Run } from "../lib/find";
-import type { FindSession, FindView } from "../lib/find-session";
+import type { FindSession } from "../lib/find-session";
 import { listenLine, promptLines, promptName, runTitle } from "../lib/find-words";
 import type { Guitar } from "../lib/guitar";
 import { midiAt, noteName, type Position } from "../lib/notes";
+import { useStore } from "../lib/store";
 import { Connect, Problem, useConnected } from "./connect";
 import { type Mark, Neck } from "./neck";
 
 interface Props {
   guitar: Guitar;
   session: FindSession;
-  view: FindView;
   run: Run;
 }
 
-export function FindRun({ guitar, session, view, run }: Props) {
+export function FindRun({ guitar, session, run }: Props) {
   const connected = useConnected(guitar);
   useEffect(() => session.listen(), [session]);
   return (
     <div class="run">
       <TopBar run={run} onStop={() => session.stop()} />
-      {connected ? <Asking session={session} view={view} run={run} /> : <Connect guitar={guitar} />}
+      {connected ? <Asking session={session} run={run} /> : <Connect guitar={guitar} />}
     </div>
   );
 }
@@ -53,9 +53,10 @@ function TopBar({ run, onStop }: { run: Run; onStop: () => void }) {
   );
 }
 
-function Asking({ session, view, run }: Omit<Props, "guitar">) {
+function Asking({ session, run }: Omit<Props, "guitar">) {
   const prompt = run.prompts[run.at];
-  const { big, small } = promptLines(view, run);
+  const { attempts, problem } = useStore(session.log.store);
+  const { big, small } = promptLines(attempts ?? [], run);
   const last = run.answers.at(-1);
   return (
     <>
@@ -66,7 +67,7 @@ function Asking({ session, view, run }: Omit<Props, "guitar">) {
         </div>
         <Score answers={firstAnswers(run)} />
       </div>
-      <Problem text={view.problem} />
+      <Problem text={problem} />
       <Neck
         label={prompt === undefined ? "Guitar neck" : `Guitar neck. Find ${promptName(prompt)}.`}
         active={prompt?.string}

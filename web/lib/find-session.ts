@@ -1,8 +1,6 @@
 // Runs Find it on the shared guitar input: times each answer, saves it and moves on.
 
-import { loadAttempts, saveAttempt } from "../api";
 import {
-  type Answer,
   advance,
   hearNote,
   isAnswered,
@@ -21,14 +19,12 @@ import {
   testPrompts,
 } from "./find";
 import type { Guitar, Sound } from "./guitar";
+import type { PracticeLog } from "./practice-log";
 import { type Attempt, type Memory, remember, sessionAt } from "./review";
 import { Store } from "./store";
 
 export interface FindView {
-  /** Every attempt so far, or null until they have loaded. */
-  attempts: Attempt[] | null;
   run: Run | null;
-  problem: string | null;
 }
 
 export interface Progress {
@@ -42,7 +38,7 @@ const ANSWER_SHOWN_MS = 1400;
 const REVIEW_LIMIT_MS = 5 * 60_000;
 
 export class FindSession {
-  readonly store = new Store<FindView>({ attempts: null, run: null, problem: null });
+  readonly store = new Store<FindView>({ run: null });
 
   private id = "";
   private session = 1;
@@ -51,28 +47,17 @@ export class FindSession {
   private askedAt: number | null = null;
   private moving: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private readonly guitar: Guitar) {}
-
-  async load(): Promise<void> {
-    try {
-      this.store.set({ attempts: await loadAttempts(), problem: null });
-    } catch {
-      const problem = "Your progress couldn't be loaded. Check that the app is still running.";
-      this.store.set({ problem });
-    }
-  }
+  constructor(
+    private readonly guitar: Guitar,
+    readonly log: PracticeLog,
+  ) {}
 
   begin(kind: RunKind): void {
-    const { attempts } = this.store.value;
-    if (attempts === null) {
-      return;
-    }
-    const { due, next } = progressOf(attempts);
+    const { due, next } = progressOf(this.log.store.value.attempts ?? []);
     const prompts = { test: testPrompts, review: () => due, new: () => newPrompts(next ?? 0) };
-    const now = new Date();
-    this.id = `find-${now.getTime()}`;
-    this.session = sessionAt(attempts, now);
-    this.startedAt = now.getTime();
+    this.startedAt = Date.now();
+    this.id = `find-${this.startedAt}`;
+    this.session = this.log.session();
     this.askedAt = null;
     this.store.set({ run: startRun(kind, prompts[kind]()) });
   }
@@ -144,21 +129,11 @@ export class FindSession {
   private save(run: Run): void {
     const index = run.answers.length - 1;
     const answer = run.answers[index];
-    if (answer === undefined || this.store.value.attempts === null) {
-      return;
+    if (answer !== undefined) {
+      const { prompt, right, seconds } = answer;
+      const id = `${this.id}-${index}`;
+      this.log.add({ id, item: itemOf(prompt), session: this.session, right, seconds });
     }
-    const attempt = this.attemptFor(answer, index);
-    this.store.set({ attempts: [...this.store.value.attempts, attempt] });
-    saveAttempt(attempt).then(
-      () => this.store.set({ problem: null }),
-      () => this.store.set({ problem: "That answer wasn't saved. Is the app still running?" }),
-    );
-  }
-
-  private attemptFor({ prompt, right, seconds }: Answer, index: number): Attempt {
-    const at = new Date().toISOString();
-    const id = `${this.id}-${index}`;
-    return { id, item: itemOf(prompt), session: this.session, at, right, seconds };
   }
 }
 

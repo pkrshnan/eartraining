@@ -9,9 +9,9 @@ import {
   type Prompt,
   type Run,
 } from "./find";
-import type { FindView, Progress } from "./find-session";
+import type { Progress } from "./find-session";
 import { fullName, noteName, STRINGS } from "./notes";
-import { remember } from "./review";
+import { type Attempt, remember } from "./review";
 
 export function promptName({ string, pitch }: Prompt): string {
   return `${noteName(pitch)} on the ${stringName(string)} string`;
@@ -26,7 +26,7 @@ export function runTitle({ kind }: Run): string {
 }
 
 /** The two lines at the top: what to play, and how it went once it's played. */
-export function promptLines(view: FindView, run: Run): { big: string; small: string } {
+export function promptLines(attempts: Attempt[], run: Run): { big: string; small: string } {
   const prompt = run.prompts[run.at];
   const answer = run.answers[run.at];
   if (prompt === undefined) {
@@ -35,7 +35,7 @@ export function promptLines(view: FindView, run: Run): { big: string; small: str
   const every = run.kind === "new" && run.at < STRINGS.length;
   const big = every ? `Every ${noteName(prompt.pitch)}` : promptName(prompt);
   if (answer !== undefined) {
-    return { big, small: `${answerLine(answer)} ${backLine(view, prompt)}` };
+    return { big, small: `${answerLine(answer)} ${backLine(attempts, prompt)}` };
   }
   const ask = every ? `Now the ${stringName(prompt.string)} string` : "Play it";
   return { big, small: run.shown ? "Here it is. Play it to move on." : ask };
@@ -49,13 +49,13 @@ function answerLine({ right, seconds }: Answer): string {
   return `Found in ${seconds.toFixed(1)} s${slow}.`;
 }
 
-function backLine({ attempts }: FindView, prompt: Prompt): string {
-  const back = backIn(attempts ?? [], prompt);
+function backLine(attempts: Attempt[], prompt: Prompt): string {
+  const back = backIn(attempts, prompt);
   return back === null ? "" : `Back ${back}.`;
 }
 
 /** Such as "next session" or "in 4 sessions". Null if it was never tried. */
-export function backIn(attempts: NonNullable<FindView["attempts"]>, prompt: Prompt): string | null {
+export function backIn(attempts: Attempt[], prompt: Prompt): string | null {
   const memory = remember(attempts).get(itemOf(prompt));
   if (memory === undefined) {
     return null;

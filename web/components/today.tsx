@@ -49,7 +49,7 @@ function NotConnected({ guitar }: { guitar: Guitar }) {
 
 function Ready({ tuner, find }: { tuner: TunerSession; find: FindSession }) {
   const inTune = useStore(tuner.store).tuned.every(Boolean);
-  const { attempts } = useStore(find.store);
+  const { attempts } = useStore(find.log.store);
   const practice = attempts === null ? "Play anything." : practiceLine(progressOf(attempts));
   return (
     <>

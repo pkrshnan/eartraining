@@ -2,11 +2,11 @@
 
 import { useEffect } from "preact/hooks";
 import { FAST_SECONDS, firstAnswers, isOver, itemOf, type Run } from "../lib/find";
-import { type FindSession, type FindView, type Progress, progressOf } from "../lib/find-session";
+import { type FindSession, type Progress, progressOf } from "../lib/find-session";
 import { backIn, practiceLine, resultLine, shortName } from "../lib/find-words";
 import type { Guitar } from "../lib/guitar";
 import { midiAt, noteName, type Position, STRINGS } from "../lib/notes";
-import type { Memory } from "../lib/review";
+import type { Attempt, Memory } from "../lib/review";
 import { useStore } from "../lib/store";
 import { Problem } from "./connect";
 import { FindRun } from "./find-run";
@@ -15,12 +15,12 @@ import { type Mark, Neck } from "./neck";
 const ALL_NOTES = STRINGS.length * 12;
 
 export function Fretboard({ guitar, session }: { guitar: Guitar; session: FindSession }) {
-  const view = useStore(session.store);
+  const { run } = useStore(session.store);
+  const { attempts, problem } = useStore(session.log.store);
   // Leaving the page ends the run. What was answered is already saved.
   useEffect(() => () => session.stop(), [session]);
-  const { attempts, run, problem } = view;
   if (run !== null && !isOver(run)) {
-    return <FindRun guitar={guitar} session={session} view={view} run={run} />;
+    return <FindRun guitar={guitar} session={session} run={run} />;
   }
   if (attempts === null) {
     return (
@@ -35,7 +35,7 @@ export function Fretboard({ guitar, session }: { guitar: Guitar; session: FindSe
       {run === null ? (
         <Start progress={progress} problem={problem} session={session} />
       ) : (
-        <Finished view={view} run={run} onDone={() => session.stop()} />
+        <Finished attempts={attempts} run={run} problem={problem} onDone={() => session.stop()} />
       )}
       <Known progress={progress} />
     </>
@@ -87,17 +87,24 @@ function Start({ progress, problem, session }: StartProps) {
   );
 }
 
-function Finished({ view, run, onDone }: { view: FindView; run: Run; onDone: () => void }) {
+interface FinishedProps {
+  attempts: Attempt[];
+  run: Run;
+  problem: string | null;
+  onDone: () => void;
+}
+
+function Finished({ attempts, run, problem, onDone }: FinishedProps) {
   return (
     <section>
       <h1>{resultLine(run)}</h1>
-      <Problem text={view.problem} />
+      <Problem text={problem} />
       <ul class="answers">
         {firstAnswers(run).map(({ prompt, right }) => (
           <li key={itemOf(prompt)} class={right ? "right" : "missed"}>
             <span>{shortName(prompt)}</span>
             <small>
-              {right ? "Right" : "Missed"}, back {backIn(view.attempts ?? [], prompt)}
+              {right ? "Right" : "Missed"}, back {backIn(attempts, prompt)}
             </small>
           </li>
         ))}

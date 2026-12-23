@@ -1,5 +1,7 @@
 // The first page: gets the guitar connected, then shows each note played and where else it is.
 
+import { type FindSession, progressOf } from "../lib/find-session";
+import { practiceLine } from "../lib/find-words";
 import type { Guitar, SoundingNote } from "../lib/guitar";
 import { fullName, midiAt, noteName, type Position } from "../lib/notes";
 import { useStore } from "../lib/store";
@@ -10,7 +12,13 @@ import { type Mark, Neck } from "./neck";
 
 const DATE = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
-export function Today({ guitar, tuner }: { guitar: Guitar; tuner: TunerSession }) {
+interface Props {
+  guitar: Guitar;
+  tuner: TunerSession;
+  find: FindSession;
+}
+
+export function Today({ guitar, tuner, find }: Props) {
   const connected = useConnected(guitar);
   const { note } = useStore(guitar.store);
   return (
@@ -22,7 +30,7 @@ export function Today({ guitar, tuner }: { guitar: Guitar; tuner: TunerSession }
             {connected ? "Guitar connected" : "Guitar not connected"}
           </span>
         </div>
-        {connected ? <Ready tuner={tuner} /> : <NotConnected guitar={guitar} />}
+        {connected ? <Ready tuner={tuner} find={find} /> : <NotConnected guitar={guitar} />}
       </section>
       <Playing note={note} connected={connected} />
     </>
@@ -39,14 +47,21 @@ function NotConnected({ guitar }: { guitar: Guitar }) {
   );
 }
 
-function Ready({ tuner }: { tuner: TunerSession }) {
+function Ready({ tuner, find }: { tuner: TunerSession; find: FindSession }) {
   const inTune = useStore(tuner.store).tuned.every(Boolean);
+  const { attempts } = useStore(find.store);
+  const practice = attempts === null ? "Play anything." : practiceLine(progressOf(attempts));
   return (
     <>
-      <h1>{inTune ? "You're in tune. Play anything." : "Tune up, then play anything."}</h1>
-      <a class={inTune ? "secondary action" : "primary action"} href="#/tuner">
-        {inTune ? "Check tuning" : "Tune up"}
-      </a>
+      <h1>{inTune ? `You're in tune. ${practice}` : "Tune up, then practise."}</h1>
+      <div class="buttons">
+        <a class={inTune ? "secondary" : "primary"} href="#/tuner">
+          {inTune ? "Check tuning" : "Tune up"}
+        </a>
+        <a class={inTune ? "primary" : "secondary"} href="#/fretboard">
+          Practise the fretboard
+        </a>
+      </div>
     </>
   );
 }

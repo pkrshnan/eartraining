@@ -79,6 +79,9 @@ describe("find it", () => {
   test("overruling flips the last answer", () => {
     const run = overrule(skip(startRun("new", newPrompts(C))));
     expect(run.answers[0]?.right).toBe(true);
+    const moved = overrule(advance(skip(startRun("new", newPrompts(C)))));
+    expect(moved.prompts).toHaveLength(6);
+    expect(moved.at).toBe(1);
   });
 
   test("new notes come one at a time, and review asks for what is due", () => {

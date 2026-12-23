@@ -131,13 +131,20 @@ export function advance(run: Run): Run {
   return { ...run, prompts, at: run.at + 1, shown: false, wrong: null };
 }
 
-/** Swaps the last answer between right and missed, for when the app got it wrong. */
+/**
+ * Swaps the last answer between right and missed, for when the app got it wrong. A miss that
+ * becomes right no longer needs its repeat at the end.
+ */
 export function overrule(run: Run): Run {
   const last = run.answers.at(-1);
   if (last === undefined) {
     return run;
   }
-  return { ...run, answers: [...run.answers.slice(0, -1), { ...last, right: !last.right }] };
+  const answers = [...run.answers.slice(0, -1), { ...last, right: !last.right }];
+  const queued = run.prompts.at(-1);
+  const repeats = run.at >= run.answers.length && run.prompts.length > run.answers.length;
+  const drop = !last.right && repeats && queued !== undefined && queued === last.prompt;
+  return { ...run, answers, prompts: drop ? run.prompts.slice(0, -1) : run.prompts };
 }
 
 /** The first answer to each prompt; repeats at the end are for practice. */

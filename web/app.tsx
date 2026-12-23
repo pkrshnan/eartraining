@@ -1,31 +1,45 @@
 import { render } from "preact";
-import { useMemo } from "preact/hooks";
+import { useEffect, useMemo } from "preact/hooks";
+import { Fretboard } from "./components/fretboard";
 import { GuitarCheck } from "./components/guitar-check";
 import { Sidebar } from "./components/sidebar";
 import { Today } from "./components/today";
 import { Tuner } from "./components/tuner";
 import { CheckSession } from "./lib/check-session";
+import { FindSession, isRunning } from "./lib/find-session";
 import { Guitar } from "./lib/guitar";
 import { usePage } from "./lib/page";
+import { useStore } from "./lib/store";
 import { TunerSession } from "./lib/tuner-session";
 
 function App() {
   const page = usePage();
   // Made once, so the connection and any progress survive moving between pages.
-  const { guitar, tuner, check } = useMemo(() => {
-    const input = new Guitar();
-    return { guitar: input, tuner: new TunerSession(input), check: new CheckSession(input) };
-  }, []);
+  const { guitar, tuner, check, find } = useMemo(createSessions, []);
+  useEffect(() => void find.load(), [find]);
+  // A run fills the page, so there's nothing to do but play.
+  const running = isRunning(useStore(find.store)) && page === "fretboard";
   return (
     <div class="app">
-      <Sidebar page={page} />
+      {running ? null : <Sidebar page={page} />}
       <main>
-        {page === "today" ? <Today guitar={guitar} tuner={tuner} /> : null}
+        {page === "today" ? <Today guitar={guitar} tuner={tuner} find={find} /> : null}
+        {page === "fretboard" ? <Fretboard guitar={guitar} session={find} /> : null}
         {page === "tuner" ? <Tuner guitar={guitar} session={tuner} /> : null}
         {page === "check" ? <GuitarCheck guitar={guitar} session={check} /> : null}
       </main>
     </div>
   );
+}
+
+function createSessions() {
+  const guitar = new Guitar();
+  return {
+    guitar,
+    tuner: new TunerSession(guitar),
+    check: new CheckSession(guitar),
+    find: new FindSession(guitar),
+  };
 }
 
 const root = document.getElementById("app");

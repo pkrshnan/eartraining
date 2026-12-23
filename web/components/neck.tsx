@@ -8,6 +8,8 @@ export type Mark = "right" | "wrong" | "asked" | "unplayed" | "here" | "octave" 
 interface Props {
   label: string;
   mark: (position: Position) => { kind: Mark; text: string };
+  /** The string being asked for, drawn brighter. */
+  active?: number;
 }
 
 const WIDTH = 1180;
@@ -34,11 +36,11 @@ function stringY(string: number): number {
   return TOP + GAP * string;
 }
 
-export function Neck({ label, mark }: Props) {
+export function Neck({ label, mark, active }: Props) {
   return (
     <div class="neck">
       <svg role="img" aria-label={label} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
-        <Board />
+        <Board active={active} />
         {STRINGS.flatMap((_, string) =>
           [0, ...FRETS].map((fret) => {
             const position = { string, fret };
@@ -50,7 +52,7 @@ export function Neck({ label, mark }: Props) {
   );
 }
 
-function Board() {
+function Board({ active }: { active: number | undefined }) {
   return (
     <>
       {INLAYS.map((fret) => (
@@ -73,13 +75,23 @@ function Board() {
       {STRINGS.map(({ name }, string) => (
         <line
           key={name}
-          class="string"
+          class={string === active ? "string active" : "string"}
           x1={NUT}
           x2={WIDTH}
           y1={stringY(string)}
           y2={stringY(string)}
           stroke-width={1 + string * 0.45}
         />
+      ))}
+      {STRINGS.map(({ name, letter }, string) => (
+        <text
+          key={name}
+          class={string === active ? "string-name active" : "string-name"}
+          x={dotX(0)}
+          y={stringY(string) + 4.6}
+        >
+          {letter}
+        </text>
       ))}
       {NUMBERED.map((fret) => (
         <text key={fret} class="fret-number" x={dotX(fret)} y={HEIGHT - 4}>

@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from "preact/hooks";
 
-export type Page = "today" | "tuner" | "check";
+export type Page = "today" | "fretboard" | "tuner" | "check";
 
 export const PAGE_TITLES: Record<Page, string> = {
   today: "Today",
+  fretboard: "Fretboard",
   tuner: "Tuner",
   check: "Guitar check",
 };
 
 export function pageFrom(hash: string): Page {
   const name = hash.replace(/^#\//, "");
-  return name === "tuner" || name === "check" ? name : "today";
+  return name in PAGE_TITLES ? (name as Page) : "today";
 }
 
 export function usePage(): Page {

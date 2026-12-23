@@ -6,6 +6,7 @@ into an audio interface. Runs on your own computer; nothing is sent anywhere.
 Built so far:
 
 - **Today**: connects the guitar, then shows the note you play and everywhere else it is on the neck
+- **Fretboard**: names a note to find on a string, times you, and brings notes back for review
 - **Tuner**: follows the string you play and marks each one done
 - **Guitar check**: plays through every fret to see whether the app hears each one correctly
 
@@ -30,7 +31,8 @@ amixer -c Gen cset name="Direct Monitor Playback Switch" off          # off and 
 amixer -c Gen cset name="Direct Monitor Playback Switch" on           # to use the new levels
 ```
 
-Results and short recordings of each note go to `data/checks/`, which git ignores.
+Your progress is in `data/attempts.jsonl`, one line per answer. Guitar check results and recordings go to
+`data/checks/`. Git ignores all of `data/`, so back it up yourself.
 
 - [docs/PLAN.md](docs/PLAN.md): what gets built, in what order, and why
 - [docs/design/](docs/design/): the screens, also on the

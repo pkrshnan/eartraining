@@ -33,6 +33,13 @@ amixer -c Gen cset name="Direct Monitor Playback Switch" off          # off and 
 amixer -c Gen cset name="Direct Monitor Playback Switch" on           # to use the new levels
 ```
 
+Linux puts its saved settings back whenever the Scarlett reconnects, so save these once they sound
+right:
+
+```sh
+sudo alsactl store Gen
+```
+
 ## On a home server
 
 The `Dockerfile` runs it as a service that keeps everything in `/data`. Browsers only allow guitar

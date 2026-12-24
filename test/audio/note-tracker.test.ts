@@ -76,6 +76,31 @@ describe("NoteTracker", () => {
     expect(listen(play(inTurn([50, 50], 0.5), 1.5, 48_000), 48_000)).toHaveLength(2);
   });
 
+  // Each note on its own string, all left ringing.
+  function ringing(midis: number[], gap: number): Float32Array {
+    const seconds = 0.8 + midis.length * gap;
+    const strings = midis.map((midi, i) =>
+      play([{ midi, at: 0.3 + i * gap, volume: 0.12 }], seconds, 48_000, i === 0 ? 0.0003 : 0),
+    );
+    return new Float32Array(seconds * 48_000).map((_, i) =>
+      strings.reduce((sum, string) => sum + (string[i] ?? 0), 0),
+    );
+  }
+
+  for (const phrase of [
+    [57, 60, 64],
+    [57, 64, 60],
+    [57, 69, 64],
+    [52, 57, 60],
+    [57, 60, 57],
+    [57, 57, 57],
+  ]) {
+    test(`hears each note once while the ones before it ring: ${phrase.join(", ")}`, () => {
+      const notes = listen(ringing(phrase, 0.4), 48_000);
+      expect(notes.map((note) => note.midi)).toEqual(phrase);
+    });
+  }
+
   test("hears quiet playing", () => {
     const notes = listen(play([{ midi: 52, at: 0.3, volume: 0.02 }], 1, 48_000), 48_000);
     expect(notes.map((note) => note.midi)).toEqual([52]);

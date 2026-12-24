@@ -1,7 +1,7 @@
 # eartraining
 
 A practice app for learning guitar towards songs you want to play. It listens to a guitar plugged
-into an audio interface. Runs on your own computer; nothing is sent anywhere.
+into an audio interface. Runs on your own computer or home server; nothing is sent anywhere else.
 
 Built so far:
 
@@ -31,6 +31,19 @@ amixer -c Gen cset name="Monitor Mix B Input 01 Playback Volume" 150  # right as
 amixer -c Gen cset name="Direct Monitor Playback Switch" off          # off and on again
 amixer -c Gen cset name="Direct Monitor Playback Switch" on           # to use the new levels
 ```
+
+## On a home server
+
+The `Dockerfile` runs it as a service that keeps everything in `/data`. Browsers only allow guitar
+input over HTTPS (or on localhost), so put it behind a proxy such as Tailscale Serve. It has no
+sign-in of its own, so keep it on a private network. Set `PUBLIC_URL` to the address people open,
+such as `https://server.example/ear`. The proxy must remove the path (`/ear`) and keep the host name;
+Tailscale Serve does both.
+
+At a path beside [dashboardify](https://github.com/pkrshnan/dashboardify), finishing a run ticks the
+habit whose id is `guitar`.
+
+## Your data
 
 Your progress is in `data/attempts.jsonl`, one line per answer. Guitar check results and recordings go to
 `data/checks/`. Git ignores all of `data/`, so back it up yourself.

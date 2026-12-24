@@ -1,6 +1,8 @@
 // Opens an audio input with the browser's voice processing switched off, and delivers it in
 // chunks. Echo cancelling and noise suppression are built for calls and would eat held notes.
 
+import { atBase } from "../lib/base";
+
 export interface AudioChunk {
   samples: Float32Array<ArrayBuffer>;
   /** Position of the first sample on the audio clock. */
@@ -13,11 +15,11 @@ export interface OpenInput {
   close: () => void;
 }
 
-const WORKLET_URL = "/capture-worklet.js";
+const WORKLET = "/capture-worklet.js";
 
 export async function createAudio(): Promise<AudioContext> {
   const audio = new AudioContext({ latencyHint: "interactive" });
-  await audio.audioWorklet.addModule(WORKLET_URL);
+  await audio.audioWorklet.addModule(atBase(WORKLET));
   await audio.resume();
   return audio;
 }

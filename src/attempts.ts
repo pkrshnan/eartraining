@@ -12,7 +12,29 @@ export async function readAttempts(dataPath: string): Promise<Attempt[]> {
     return [];
   }
   const lines = (await file.text()).split("\n").filter((line) => line !== "");
-  return lines.map((line) => JSON.parse(line) as Attempt);
+  const attempts = lines.map(parseLine);
+  const read = attempts.filter((attempt) => attempt !== null);
+  if (read.length < lines.length) {
+    console.warn(`${lines.length - read.length} damaged lines in ${FILE} were skipped`);
+  }
+  return read;
+}
+
+/** One damaged line must not hide the rest of the history. */
+function parseLine(line: string): Attempt | null {
+  try {
+    return parseAttempt(JSON.parse(line));
+  } catch {
+    return null;
+  }
+}
+
+/** Ends a line cut short by a crash or power cut, so the next answer isn't joined on to it. */
+export async function endLastLine(dataPath: string): Promise<void> {
+  const file = Bun.file(join(dataPath, FILE));
+  if ((await file.exists()) && file.size > 0 && (await file.slice(-1).text()) !== "\n") {
+    await appendFile(join(dataPath, FILE), "\n");
+  }
 }
 
 export async function addAttempt(dataPath: string, attempt: Attempt): Promise<void> {

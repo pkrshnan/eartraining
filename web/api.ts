@@ -1,6 +1,7 @@
-// Loads and saves practice results through the local server. Nothing leaves this computer.
+// Loads and saves practice results through the app's own server.
 
 import type { Delay } from "./audio/measure-delay";
+import { atBase } from "./lib/base";
 import type { Result } from "./lib/check";
 import type { Attempt } from "./lib/review";
 
@@ -24,7 +25,7 @@ export async function saveClip(id: string, name: string, wav: ArrayBuffer): Prom
 }
 
 export async function loadAttempts(): Promise<Attempt[]> {
-  const response = await fetch("/api/attempts");
+  const response = await fetch(atBase("/api/attempts"));
   if (!response.ok) {
     throw new Error(`Loading failed: ${response.status}`);
   }
@@ -36,7 +37,7 @@ export async function saveAttempt(attempt: Attempt): Promise<void> {
 }
 
 async function send(url: string, type: string, body: BodyInit, method = "PUT"): Promise<void> {
-  const response = await fetch(url, { method, headers: { "content-type": type }, body });
+  const response = await fetch(atBase(url), { method, headers: { "content-type": type }, body });
   if (!response.ok) {
     throw new Error(`Saving failed: ${response.status}`);
   }

@@ -12,7 +12,9 @@ import { EchoSession } from "./lib/echo-session";
 import { isOver } from "./lib/find";
 import { FindSession } from "./lib/find-session";
 import { Guitar } from "./lib/guitar";
-import { isLessonRunning, LessonSession } from "./lib/lesson-session";
+import { tickHabit } from "./lib/habit";
+import { isLessonOver } from "./lib/lesson";
+import { LessonSession } from "./lib/lesson-session";
 import { type Page, usePage } from "./lib/page";
 import { PracticeLog } from "./lib/practice-log";
 import { useStore } from "./lib/store";
@@ -38,18 +40,35 @@ function App() {
   );
 }
 
+type Practice = Pick<ReturnType<typeof createSessions>, "find" | "lessons" | "echo">;
+
 /** Whether something is being practised. It fills the page, so the sidebar makes way. */
-function useRunning(
-  page: Page,
-  { find, lessons, echo }: Pick<ReturnType<typeof createSessions>, "find" | "lessons" | "echo">,
-): boolean {
+function useRunning(page: Page, { find, lessons, echo }: Practice): boolean {
   const finding = useStore(find.store).run;
-  const learning = isLessonRunning(useStore(lessons.store));
+  const lesson = useStore(lessons.store).run;
   const echoing = useStore(echo.store).run;
+  const over = {
+    find: finding !== null && isOver(finding),
+    lesson: lesson !== null && isLessonOver(lesson),
+    echo: echoing !== null && isEchoOver(echoing),
+  };
+  useHabit(over.find);
+  useHabit(over.lesson);
+  useHabit(over.echo);
   if (page === "fretboard") {
-    return finding !== null && !isOver(finding);
+    return finding !== null && !over.find;
   }
-  return page === "ear" && (learning || (echoing !== null && !isEchoOver(echoing)));
+  const learning = lesson !== null && !over.lesson;
+  return page === "ear" && (learning || (echoing !== null && !over.echo));
+}
+
+/** Counts the day as practised once a run is finished. */
+function useHabit(finished: boolean): void {
+  useEffect(() => {
+    if (finished) {
+      tickHabit();
+    }
+  }, [finished]);
 }
 
 function createSessions() {

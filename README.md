@@ -13,7 +13,8 @@ Built so far:
 
 ```sh
 bun install
-bun run dev     # http://localhost:8790
+bun run start   # http://localhost:8790
+bun run dev     # the same, reloading as you edit, with separate practice data in data/dev
 bun run check   # lint, types and tests
 ```
 

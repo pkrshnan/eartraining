@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "bun --watch src/main.ts",
+    "dev": "DATA_PATH=data/dev bun --watch src/main.ts",
     "start": "bun src/main.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",

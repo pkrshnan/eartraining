@@ -5,7 +5,6 @@ import { play } from "./synth-guitar";
 
 const CHUNK = 512;
 
-/** Every reading from 0.2 s after the pick to 1.2 s, in cents from the note asked for. */
 function readings(midi: number, cents: number, sampleRate: number, fundamental: number): number[] {
   const audio = play([{ midi, at: 0, cents, fundamental }], 1.2, sampleRate);
   const pitch = new FinePitch(sampleRate);

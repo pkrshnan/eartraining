@@ -1,11 +1,5 @@
-// Predicts how strings that are already ringing carry on, so they can be taken out of the sound
-// after the next pick. A ringing string repeats almost exactly, so each sample is close to a fixed
-// mix of the ones before it (linear prediction). Burg's method finds that mix, and never one that
-// grows without end.
-
 export class Ringing {
   private readonly mix: Float64Array;
-  /** The latest samples, newest last: first the real ones, then the predicted ones. */
   private readonly recent: Float64Array;
 
   constructor(before: Float32Array, order: number) {
@@ -13,7 +7,6 @@ export class Ringing {
     this.recent = Float64Array.from(before.subarray(before.length - this.mix.length));
   }
 
-  /** The next stretch of the ringing, following on from the last. */
   next(length: number): Float32Array {
     const { mix, recent } = this;
     const order = mix.length;
@@ -31,7 +24,6 @@ export class Ringing {
   }
 }
 
-/** How much of each earlier sample, nearest first, best predicts the next one. */
 function burg(sound: Float32Array, order: number): Float64Array {
   const forward = Float64Array.from(sound);
   const backward = Float64Array.from(sound);
@@ -65,7 +57,6 @@ function burg(sound: Float32Array, order: number): Float64Array {
   return mix;
 }
 
-/** Takes one sound out of another, as much of it as is there: a share of 0 to 1. */
 export function takeAway(
   sound: Float32Array,
   part: Float32Array,

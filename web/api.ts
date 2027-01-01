@@ -1,5 +1,3 @@
-// Loads and saves practice results through the app's own server.
-
 import type { Delay } from "./audio/measure-delay";
 import { atBase } from "./lib/base";
 import type { Result } from "./lib/check";
@@ -11,7 +9,6 @@ export interface SavedCheck {
   browser: string;
   noiseDb: number;
   delay: Delay | null;
-  /** Milliseconds from picking a string to being sure of the note, for each note heard. */
   recogniseMs: number[];
   results: Result[];
 }
@@ -34,6 +31,10 @@ export async function loadAttempts(): Promise<Attempt[]> {
 
 export async function saveAttempt(attempt: Attempt): Promise<void> {
   await send("/api/attempts", "application/json", JSON.stringify(attempt), "POST");
+}
+
+export function markHabit(url: string, init: RequestInit): Promise<Response> {
+  return fetch(url, init);
 }
 
 async function send(url: string, type: string, body: BodyInit, method = "PUT"): Promise<void> {

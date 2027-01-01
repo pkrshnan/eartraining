@@ -1,27 +1,19 @@
-// What the tuner shows: which string is sounding, how far out it is, and which are done.
-
 import { median } from "../audio/delay";
 import { STRINGS } from "./notes";
 
 export interface TunerState {
-  /** The string being tuned if one was chosen, or null to follow whichever is played. */
   chosen: number | null;
-  /** The last string heard. Stays after it fades, so there's time to read it. */
   reading: { string: number; cents: number } | null;
   sounding: boolean;
-  /** For each string, whether it was in tune when last heard. */
   tuned: boolean[];
   recent: number[];
 }
 
 export const IN_TUNE_CENTS = 3;
-/** A string must drift past this to lose its mark, so it doesn't flicker at the edge. */
 const OUT_OF_TUNE_CENTS = 6;
 const READINGS = 5;
 const FIRST_READING = 2;
-/** A bigger change than this between readings is a new note, not a turn of the peg. */
 const NEW_NOTE_CENTS = 80;
-/** Further off than this and it's another string. */
 const TOO_FAR_CENTS = 700;
 
 export function startTuner(): TunerState {
@@ -33,7 +25,6 @@ export function chooseString(state: TunerState, chosen: number | null): TunerSta
   return { ...state, chosen, reading: null, sounding: false, recent: [] };
 }
 
-/** Takes the next pitch in Hz, or null when nothing clear is sounding. */
 export function hearPitch(state: TunerState, frequency: number | null): TunerState {
   const heard = frequency === null ? null : locate(frequency, state.chosen);
   if (heard === null) {

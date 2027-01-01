@@ -1,8 +1,6 @@
-// Keeps every practice attempt, one JSON object per line. Lines are only ever added.
-
 import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { Attempt } from "../web/lib/review";
+import type { Attempt } from "./attempt";
 
 const FILE = "attempts.jsonl";
 
@@ -20,16 +18,15 @@ export async function readAttempts(dataPath: string): Promise<Attempt[]> {
   return read;
 }
 
-/** One damaged line must not hide the rest of the history. */
 function parseLine(line: string): Attempt | null {
   try {
+    // why: a crash or power cut can leave a line half written
     return parseAttempt(JSON.parse(line));
   } catch {
     return null;
   }
 }
 
-/** Ends a line cut short by a crash or power cut, so the next answer isn't joined on to it. */
 export async function endLastLine(dataPath: string): Promise<void> {
   const file = Bun.file(join(dataPath, FILE));
   if ((await file.exists()) && file.size > 0 && (await file.slice(-1).text()) !== "\n") {
@@ -42,7 +39,6 @@ export async function addAttempt(dataPath: string, attempt: Attempt): Promise<vo
   await appendFile(join(dataPath, FILE), `${JSON.stringify(attempt)}\n`);
 }
 
-/** Checks something sent by the page, and drops any extra fields. Null if it isn't an attempt. */
 export function parseAttempt(value: unknown): Attempt | null {
   if (typeof value !== "object" || value === null) {
     return null;

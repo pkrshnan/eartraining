@@ -1,5 +1,3 @@
-// One question of an ear lesson, filling the page.
-
 import { useEffect } from "preact/hooks";
 import type { Guitar } from "../lib/guitar";
 import { type Lesson, type LessonRun, questionOf } from "../lib/lesson";

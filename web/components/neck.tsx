@@ -1,14 +1,12 @@
-// The guitar neck, with frets spaced as on a real one and the low E string at the bottom.
-
 import { keyOf } from "../lib/check";
+import type { Mark } from "../lib/mark";
 import { LAST_FRET, type Position, STRINGS } from "../lib/notes";
 
-export type Mark = "right" | "wrong" | "asked" | "unplayed" | "here" | "octave" | "none";
+export type { Mark };
 
 interface Props {
   label: string;
   mark: (position: Position) => { kind: Mark; text: string };
-  /** The string being asked for, drawn brighter. */
   active?: number;
 }
 
@@ -22,7 +20,6 @@ const NUMBERED = [...INLAYS, 12];
 
 const FRETS = Array.from({ length: LAST_FRET }, (_, i) => i + 1);
 
-/** Each fret is a semitone: the string left to vibrate shrinks by the twelfth root of two. */
 function fretX(fret: number): number {
   const reach = (1 - 2 ** (-fret / 12)) / (1 - 2 ** (-LAST_FRET / 12));
   return NUT + (WIDTH - NUT - 8) * reach;

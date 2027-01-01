@@ -1,29 +1,21 @@
-// The rules of the guitar check: which fret comes next, and what counts as heard correctly.
-// Pure functions over a plain state, so the page only draws it.
-
 import { fullName, LAST_FRET, midiAt, noteName, type Position, STRINGS } from "./notes";
 
 export interface Result {
   position: Position;
   right: boolean;
-  /** What was heard last, as a MIDI number. */
   heard: number;
   cents: number;
   tries: number;
 }
 
 export interface Check {
-  /** Frets still to play, in order. The first one is being asked for. */
   queue: Position[];
   results: Record<string, Result>;
-  /** The last wrong note for the fret being asked for. */
   wrong: number | null;
   tries: number;
-  /** The note that finished the last fret. It may still ring, so hearing it again means nothing. */
   finishedOn: number | null;
 }
 
-/** Low E to high E, open string to the 12th fret. */
 export function allPositions(): Position[] {
   const positions: Position[] = [];
   for (let string = STRINGS.length - 1; string >= 0; string--) {
@@ -42,10 +34,6 @@ export function startCheck(): Check {
   return { queue: allPositions(), results: {}, wrong: null, tries: 0, finishedOn: null };
 }
 
-/**
- * A right note moves on. A wrong one asks again, since a slip of the finger is common; the same
- * wrong note twice means the app is mishearing, so it is recorded and the check moves on.
- */
 export function hear(check: Check, note: { midi: number; cents: number }): Check {
   const position = check.queue[0];
   if (position === undefined || note.midi === check.finishedOn) {
@@ -61,12 +49,10 @@ export function hear(check: Check, note: { midi: number; cents: number }): Check
   return { ...next({ ...check, results }), finishedOn: note.midi };
 }
 
-/** Leaves a fret unplayed and unscored. */
 export function skip(check: Check): Check {
   return next(check);
 }
 
-/** Puts every wrong fret back at the front of the queue. */
 export function retryWrong(check: Check): Check {
   const wrong = wrongResults(check).map((result) => result.position);
   const again = new Set(wrong.map(keyOf));
@@ -93,7 +79,6 @@ export function placeName({ string, fret }: Position): string {
   return fret === 0 ? `the open ${name} string` : `the ${name} string, fret ${fret}`;
 }
 
-/** "an octave high", or the note's name when it isn't an octave slip. */
 export function mistake(position: Position, heard: number): string {
   const expected = midiAt(position);
   const octaves = (heard - expected) / 12;

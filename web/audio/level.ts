@@ -1,5 +1,3 @@
-// Loudness in dBFS: 0 is the loudest the input can carry, and quieter sounds are negative.
-
 export const SILENCE_DB = -100;
 
 export function toDb(amplitude: number): number {
@@ -24,7 +22,6 @@ export function peak(samples: Float32Array): number {
 
 export type LevelAdvice = "Play a string" | "Too quiet" | "Good" | "Too loud";
 
-/** Judges the loudest recent peak. Above -1 dB the input is about to clip, which bends the wave. */
 export function levelAdvice(peakDb: number): LevelAdvice {
   if (peakDb > -1) {
     return "Too loud";

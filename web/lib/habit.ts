@@ -1,14 +1,12 @@
-// Ticks the Guitar habit in dashboardify, when the two are served from the same address. Your
-// Tailscale sign-in covers both, so no password or token is needed here.
-
+import { markHabit } from "../api";
 import { basePath } from "./base";
 
+// why: Tailscale sign-in covers dashboardify too, so no token is needed
 const HABIT = "/v1/habits/guitar:mark";
 
-/** Ticking a day twice is one tick, so every finished run can do it. */
 export async function tickHabit(
   pathname = location.pathname,
-  send: (url: string, init: RequestInit) => Promise<Response> = fetch,
+  send: (url: string, init: RequestInit) => Promise<Response> = markHabit,
 ): Promise<void> {
   if (basePath(pathname) === "") {
     return;

@@ -1,5 +1,3 @@
-// The ear page's steps, in the order to learn them, and how far you've got with each.
-
 import { LEVELS, PHRASES } from "./echo";
 import { KEY_QUESTIONS, keyLesson } from "./key-lesson";
 import { type Lesson, levelsPassed } from "./lesson";
@@ -10,13 +8,10 @@ import { SOUND_QUESTIONS, soundLesson } from "./sound-lesson";
 export interface EarStep {
   id: string;
   title: string;
-  /** How to do it, for someone who never has. */
   how: string[];
   levels: string[];
   questions: number;
-  /** Null for the phrases, which run differently. */
   lesson: Lesson | null;
-  /** The start of the item its results are saved under. */
   item: string;
 }
 
@@ -65,7 +60,6 @@ export function passedLevels(step: EarStep, attempts: Attempt[]): number {
   return levelsPassed(attempts, step.item, step.questions);
 }
 
-/** The first step with nothing passed yet, then the first with levels left. */
 export function nextStepIndex(attempts: Attempt[]): number {
   const passed = EAR_STEPS.map((step) => passedLevels(step, attempts));
   const untouched = passed.indexOf(0);

@@ -1,11 +1,7 @@
-// Opens an audio input with the browser's voice processing switched off, and delivers it in
-// chunks. Echo cancelling and noise suppression are built for calls and would eat held notes.
-
 import { atBase } from "../lib/base";
 
 export interface AudioChunk {
   samples: Float32Array<ArrayBuffer>;
-  /** Position of the first sample on the audio clock. */
   at: number;
 }
 
@@ -33,6 +29,7 @@ export async function openInput(
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
       ...(deviceId === null ? {} : { deviceId: { exact: deviceId } }),
+      // why: voice processing is built for calls and would eat held notes
       echoCancellation: false,
       noiseSuppression: false,
       autoGainControl: false,

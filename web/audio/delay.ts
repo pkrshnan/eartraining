@@ -1,6 +1,3 @@
-// Measures how long sound takes to leave the browser and come back. A short rising sweep is
-// played and then looked for in the recording; a sweep has one sharp match, unlike a beep.
-
 export const SWEEP_SECONDS = 0.03;
 
 export function makeSweep(sampleRate: number): Float32Array<ArrayBuffer> {
@@ -16,7 +13,6 @@ export function makeSweep(sampleRate: number): Float32Array<ArrayBuffer> {
   return sweep;
 }
 
-/** Where the sweep starts in a recording, or null when nothing matches it well. */
 export function findSweep(recording: Float32Array, sweep: Float32Array): number | null {
   let best = 0;
   let bestAt = -1;

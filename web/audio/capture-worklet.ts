@@ -1,8 +1,6 @@
-// Runs on the browser's audio thread. Gathers the input into chunks and posts each with its
-// position on the audio clock, so timing stays exact however late the page gets to it.
-
 declare const currentFrame: number;
 declare function registerProcessor(name: string, processor: unknown): void;
+// why: Web Audio delivers blocks of 128 samples, so a chunk must be a multiple of that
 declare class AudioWorkletProcessor {
   readonly port: MessagePort;
 }
@@ -22,7 +20,6 @@ class CaptureProcessor extends AudioWorkletProcessor {
     if (this.filled === 0) {
       this.startedAt = currentFrame;
     }
-    // Blocks are 128 samples and the chunk is a multiple of that, so they always fit.
     this.chunk.set(input, this.filled);
     this.filled += input.length;
     if (this.filled >= CHUNK_SIZE) {

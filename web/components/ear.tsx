@@ -1,5 +1,3 @@
-// The ear page: four steps from finding one note to playing back phrases.
-
 import { useEffect, useState } from "preact/hooks";
 import { EAR_STEPS, type EarStep, nextStepIndex, passedLevels } from "../lib/ear-steps";
 import { isEchoOver } from "../lib/echo";
@@ -25,7 +23,6 @@ export function Ear({ guitar, lessons, echo }: Props) {
   const view = useStore(lessons.store);
   const { run } = useStore(echo.store);
   const { attempts, problem } = useStore(lessons.log.store);
-  // Leaving the page ends the run. What was answered is already saved.
   useEffect(
     () => () => {
       lessons.stop();

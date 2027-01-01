@@ -1,5 +1,3 @@
-// Links to the pages that exist, with the ones used every day at the top.
-
 import type { ComponentChildren } from "preact";
 import type { Page } from "../lib/page";
 

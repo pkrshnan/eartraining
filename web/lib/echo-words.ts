@@ -1,5 +1,3 @@
-// The sentences Echo it shows.
-
 import { type EchoRun, firstWrong, phraseOf } from "./echo";
 import { degreeOf, keyName, nameIn } from "./keys";
 
@@ -38,7 +36,6 @@ function fretsAway(semitones: number): string {
   return `${amount} ${semitones > 0 ? "higher" : "lower"}`;
 }
 
-/** The key stays hidden until you've found home. */
 export function echoPlace(run: EchoRun): string {
   const place = `hrase ${run.at + 1} of ${run.phrases.length}`;
   return run.phase === "home" ? `P${place}` : `${keyName(run.key)}, p${place}`;

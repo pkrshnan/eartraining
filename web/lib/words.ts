@@ -1,5 +1,3 @@
-// The sentences the pages show.
-
 import { allPositions, type Check, mistake, placeName, score, wrongResults } from "./check";
 import type { CheckView } from "./check-session";
 import type { SoundingNote } from "./guitar";
@@ -81,7 +79,6 @@ export function tunerHeadline({ tuned, reading }: TunerState): string {
     : `Tuning the ${STRINGS[reading.string]?.name} string.`;
 }
 
-/** Such as "A2 is in 2 places up to fret 12." */
 export function placesLine(midi: number): string {
   const count = allPositions().filter((position) => midiAt(position) === midi).length;
   if (count === 0) {

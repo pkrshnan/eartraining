@@ -1,5 +1,3 @@
-// The tuner: follows whichever string is played, or one that was chosen.
-
 import { useEffect } from "preact/hooks";
 import type { Guitar } from "../lib/guitar";
 import { fullName, STRINGS } from "../lib/notes";
@@ -51,7 +49,6 @@ interface StringsProps {
   onChoose: (string: number | null) => void;
 }
 
-/** Low E first, as the strings are named and tuned. */
 const LOW_TO_HIGH = STRINGS.map((each, string) => ({ ...each, string })).reverse();
 
 function Strings({ state: { chosen, reading, tuned }, onChoose }: StringsProps) {

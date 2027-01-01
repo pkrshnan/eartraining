@@ -1,6 +1,3 @@
-// Serves the app and saves practice results. It answers only to this computer's own address, and
-// to `publicUrl` when a proxy such as Tailscale Serve puts it at one.
-
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import index from "../web/index.html";
@@ -10,9 +7,7 @@ import { buildPage } from "./page";
 export interface Options {
   port: number;
   dataPath: string;
-  /** Where to listen. Only a container needs more than this computer. */
   hostname?: string;
-  /** The address people open, such as "https://server.example/ear", if not this computer's. */
   publicUrl?: URL | null;
 }
 
@@ -23,7 +18,7 @@ const MAX_BODY_BYTES = 2_000_000;
 export async function createServer(options: Options) {
   const { port, dataPath, hostname = "127.0.0.1", publicUrl = null } = options;
   const worklet = await buildWorklet();
-  // Bun's own bundling (which reloads as you edit) only works at the root of an address.
+  // why: Bun's own bundling, with reload, only works at the root of an address
   const page = publicUrl === null ? null : await buildPage(publicUrl.pathname);
   await endLastLine(dataPath);
   const allowed: Allowed = (request) => isExpected(request, publicUrl);
@@ -100,10 +95,9 @@ async function save(
 
 type Allowed = (request: Request) => boolean;
 
-/** Other websites open in the browser must not be able to write files here. */
 function isFromApp(request: Request, allowed: Allowed): boolean {
+  // why: any website open in the browser could otherwise write files here
   const origin = request.headers.get("origin");
-  // Only the host is compared, as a proxy may take https and pass on plain http.
   return allowed(request) && origin !== null && hostOf(origin) === new URL(request.url).host;
 }
 
@@ -111,7 +105,7 @@ function hostOf(origin: string): string | null {
   return URL.canParse(origin) ? new URL(origin).host : null;
 }
 
-/** A website can point its own name at this computer, so the name asked for is checked too. */
+// why: a website can point its own name at this computer (DNS rebinding)
 function isExpected(request: Request, publicUrl: URL | null): boolean {
   const { hostname } = new URL(request.url);
   return ["localhost", "127.0.0.1", publicUrl?.hostname].includes(hostname);

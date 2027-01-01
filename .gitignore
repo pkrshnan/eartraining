@@ -3,3 +3,6 @@ node_modules/
 
 # Guitar check results and recordings. Private, and made on this computer.
 /data
+
+# Pictures for pull requests (bun run proof); published to the pr-screenshots branch.
+/.proof/

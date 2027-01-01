@@ -1,12 +1,9 @@
-// Lesson 2: find the key of a loop. First its home note, then whether it is major or minor.
-
 import type { TimedNote } from "../audio/player";
 import { isInKey, keyName, type Mode, nameIn, randomKey, stepOf } from "./keys";
 import { finish, judge, type Lesson, type LessonRun, type Question } from "./lesson";
 import { midiAt, type Position } from "./notes";
 
 export const KEY_QUESTIONS = 5;
-/** Playing a note this many times in a row makes it your answer. Until then you're exploring. */
 const TIMES = 3;
 const CHORD_SECONDS = 1.6;
 const REPEATS = 10;
@@ -15,7 +12,6 @@ const MAJOR = [0, 4, 7];
 const MINOR = [0, 3, 7];
 const chord = (root: number, shape: number[]) => [root - 12, ...shape.map((step) => root + step)];
 
-/** Four chords that come to rest at home. The first of each level start there too. */
 const LOOPS: Record<Mode, number[][][][]> = {
   minor: [
     [
@@ -93,7 +89,6 @@ function hear(run: LessonRun, question: Question, midi: number): LessonRun {
   if (step === thirdOf(question)) {
     return finish(answered, true);
   }
-  // Still playing home isn't an answer about the third.
   return step === 0 ? answered : { ...judge(answered, false), wrong: midi };
 }
 
@@ -140,7 +135,6 @@ function thirdLine(wrong: number, question: Question): string {
     : `${nameIn(question.key, wrong)} is ${step} frets above home.`;
 }
 
-/** Such as " D, twice." while you're part of the way to an answer. */
 function countLine({ tried }: LessonRun, { key }: Question): string {
   const last = tried.at(-1);
   if (last === undefined) {
@@ -151,7 +145,6 @@ function countLine({ tried }: LessonRun, { key }: Question): string {
   return ` ${nameIn(key, last)}, ${twice ? "twice" : "once"}.`;
 }
 
-/** Home shows once it's found, and the whole key once the question is answered. */
 function mark(run: LessonRun, { key }: Question, position: Position) {
   const midi = midiAt(position);
   const text = nameIn(key, midi);

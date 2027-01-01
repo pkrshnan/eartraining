@@ -1,5 +1,3 @@
-// Connects the guitar. Shown in place of a page that needs to hear it.
-
 import type { Guitar } from "../lib/guitar";
 import { useStore } from "../lib/store";
 
@@ -40,7 +38,6 @@ export function Problem({ text }: { text: string | null }) {
   );
 }
 
-/** True from the first connection until the input goes away, including while switching inputs. */
 export function useConnected(guitar: Guitar): boolean {
   const { phase, inputs } = useStore(guitar.store);
   return phase === "open" || (phase === "connecting" && inputs.length > 0);

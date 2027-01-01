@@ -1,5 +1,3 @@
-// Runs Find it on the shared guitar input: times each answer, saves it and moves on.
-
 import {
   advance,
   hearNote,
@@ -29,7 +27,6 @@ export interface FindView {
 export interface Progress {
   memories: Map<string, Memory>;
   due: Prompt[];
-  /** The next note to learn, or null when every note has been tried. */
   next: number | null;
 }
 
@@ -42,7 +39,6 @@ export class FindSession {
   private id = "";
   private session = 1;
   private startedAt = 0;
-  /** Where the prompt appeared on the audio clock, or null until sound arrives after it. */
   private askedAt: number | null = null;
   private moving: ReturnType<typeof setTimeout> | undefined;
 
@@ -53,7 +49,11 @@ export class FindSession {
 
   begin(kind: RunKind): void {
     const { due, next } = progressOf(this.log.store.value.attempts ?? []);
-    const prompts = { test: testPrompts, review: () => due, new: () => newPrompts(next ?? 0) };
+    const prompts = {
+      test: () => testPrompts(Math.random),
+      review: () => due,
+      new: () => newPrompts(next ?? 0),
+    };
     this.startedAt = Date.now();
     this.id = `find-${this.startedAt}`;
     this.session = this.log.session();
@@ -66,7 +66,6 @@ export class FindSession {
     this.store.set({ run: null });
   }
 
-  /** Listens until the returned function is called. */
   listen(): () => void {
     this.askedAt = null;
     return this.guitar.listen((sound) => this.take(sound));
@@ -92,7 +91,6 @@ export class FindSession {
 
   private take({ chunk, heard, audio }: Sound): void {
     this.askedAt ??= chunk.at + chunk.samples.length;
-    // A string picked before the prompt appeared isn't an answer to it.
     if (heard !== null && heard.pickedAt >= this.askedAt) {
       const seconds = (heard.pickedAt - this.askedAt) / audio.sampleRate;
       this.change((run) => hearNote(run, heard.midi, seconds));
@@ -119,12 +117,10 @@ export class FindSession {
     }
     const moved = advance(run);
     const late = run.kind === "review" && Date.now() - this.startedAt > REVIEW_LIMIT_MS;
-    // What doesn't fit is still due, so it comes back next time.
     this.store.set({ run: late ? { ...moved, prompts: moved.prompts.slice(0, moved.at) } : moved });
     this.askedAt = null;
   }
 
-  /** Saves the last answer. After overruling, this replaces it. */
   private save(run: Run): void {
     const index = run.answers.length - 1;
     const answer = run.answers[index];

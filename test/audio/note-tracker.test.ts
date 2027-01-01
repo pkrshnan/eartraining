@@ -68,7 +68,6 @@ describe("NoteTracker", () => {
   test("measures how far out of tune a note is", () => {
     const [note] = listen(play([{ midi: 45, at: 0.3, cents: 20 }], 1, 48_000), 48_000);
     expect(note?.midi).toBe(45);
-    // Stiff strings have sharp overtones, so a few cents above the played pitch is expected.
     expect(Math.abs((note?.cents ?? 0) - 20)).toBeLessThan(10);
   });
 
@@ -76,7 +75,6 @@ describe("NoteTracker", () => {
     expect(listen(play(inTurn([50, 50], 0.5), 1.5, 48_000), 48_000)).toHaveLength(2);
   });
 
-  // Each note on its own string, all left ringing.
   function ringing(midis: number[], gap: number): Float32Array {
     const seconds = 0.8 + midis.length * gap;
     const strings = midis.map((midi, i) =>
@@ -106,7 +104,6 @@ describe("NoteTracker", () => {
     expect(notes.map((note) => note.midi)).toEqual([52]);
   });
 
-  // Open E and A together repeat 27.5 times a second, which the detector can take for one note.
   test("ignores a pitch below the guitar's range", () => {
     const tracker = new NoteTracker(48_000, () => ({ frequency: 27.5, clarity: 0.99 }));
     const audio = play([{ midi: 40, at: 0.3 }], 1, 48_000);

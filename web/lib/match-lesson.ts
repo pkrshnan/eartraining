@@ -1,13 +1,9 @@
-// Lesson 1: hunt for a note by ear, told only whether to go higher or lower.
-
 import { finish, type Lesson, type LessonRun, type Question } from "./lesson";
 import { fullName, midiAt, noteName, STRINGS } from "./notes";
 
 export const MATCH_QUESTIONS = 10;
-/** Finding it within this many tries counts. Chance alone would need more. */
 const MAX_TRIES = 4;
 const HIGHEST_FRET = 10;
-/** Low strings first: E, A and D, where chord roots and riffs are. */
 const LEVEL_STRINGS = [
   [5, 4, 3],
   [5, 4, 3, 2, 1, 0],

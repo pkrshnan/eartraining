@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { type FindSession, progressOf } from "../lib/find-session";
 import { practiceLine } from "../lib/find-words";
 import type { Guitar, SoundingNote } from "../lib/guitar";
@@ -7,6 +8,7 @@ import type { TunerSession } from "../lib/tuner-session";
 import { placesLine } from "../lib/words";
 import { ConnectButton, useConnected } from "./connect";
 import { type Mark, Neck } from "./neck";
+import { PageHead } from "./page-head";
 
 const DATE = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
@@ -20,28 +22,41 @@ export function Today({ guitar, tuner, find }: Props) {
   const connected = useConnected(guitar);
   const { note } = useStore(guitar.store);
   return (
-    <>
-      <section>
-        <div class="status">
-          <span>{DATE.format(new Date())}</span>
-          <span class={connected ? "link-state connected" : "link-state"}>
-            {connected ? "Guitar connected" : "Guitar not connected"}
-          </span>
-        </div>
-        {connected ? <Ready tuner={tuner} find={find} /> : <NotConnected guitar={guitar} />}
-      </section>
+    <div class="page">
+      {connected ? <Ready tuner={tuner} find={find} /> : <NotConnected guitar={guitar} />}
       <Playing note={note} connected={connected} />
-    </>
+    </div>
   );
+}
+
+function Head({ title, connected, children }: HeadProps) {
+  return (
+    <PageHead
+      name={DATE.format(new Date())}
+      title={title}
+      aside={
+        <span class={connected ? "link-state connected" : "link-state"}>
+          {connected ? "Guitar connected" : "Guitar not connected"}
+        </span>
+      }
+    >
+      {children}
+    </PageHead>
+  );
+}
+
+interface HeadProps {
+  title: string;
+  connected: boolean;
+  children: ComponentChildren;
 }
 
 function NotConnected({ guitar }: { guitar: Guitar }) {
   return (
-    <>
-      <h1>Plug in, connect and tune up.</h1>
+    <Head title="Plug in, connect and tune up." connected={false}>
       <p>Use the front jack of the Scarlett, with Inst and Direct on.</p>
       <ConnectButton guitar={guitar} />
-    </>
+    </Head>
   );
 }
 
@@ -50,8 +65,7 @@ function Ready({ tuner, find }: { tuner: TunerSession; find: FindSession }) {
   const { attempts } = useStore(find.log.store);
   const practice = attempts === null ? "Play anything." : practiceLine(progressOf(attempts));
   return (
-    <>
-      <h1>{inTune ? `You're in tune. ${practice}` : "Tune up, then practise."}</h1>
+    <Head title={inTune ? `You're in tune. ${practice}` : "Tune up, then practise."} connected>
       <div class="buttons">
         <a class={inTune ? "secondary" : "primary"} href="#/tuner">
           {inTune ? "Check tuning" : "Tune up"}
@@ -63,7 +77,7 @@ function Ready({ tuner, find }: { tuner: TunerSession; find: FindSession }) {
           Train your ear
         </a>
       </div>
-    </>
+    </Head>
   );
 }
 
@@ -71,7 +85,7 @@ function Playing({ note, connected }: { note: SoundingNote | null; connected: bo
   const waiting = connected ? "Play a note to see it here." : "Your notes will show here.";
   const line = note === null ? waiting : placesLine(note.midi);
   return (
-    <section>
+    <section class="panel">
       <div class="heading">
         <h2>What you're playing</h2>
         <span>{note === null ? "" : `Outlined: other ${noteName(note.midi)} notes`}</span>

@@ -1,14 +1,16 @@
 import type { Guitar } from "../lib/guitar";
 import { useStore } from "../lib/store";
+import { PageHead } from "./page-head";
 
 export function Connect({ guitar }: { guitar: Guitar }) {
   return (
-    <section class="connect">
-      <h1>Plug your guitar into the front jack of the Scarlett and turn Inst on.</h1>
-      <p>When the browser asks for a microphone, choose Scarlett Solo Input 1.</p>
-      <p>To hear yourself, turn on Direct on the Scarlett and use its headphone jack.</p>
-      <ConnectButton guitar={guitar} />
-    </section>
+    <div class="page connect">
+      <PageHead title="Plug your guitar into the front jack of the Scarlett and turn Inst on.">
+        <p>When the browser asks for a microphone, choose Scarlett Solo Input 1.</p>
+        <p>To hear yourself, turn on Direct on the Scarlett and use its headphone jack.</p>
+        <ConnectButton guitar={guitar} />
+      </PageHead>
+    </div>
   );
 }
 

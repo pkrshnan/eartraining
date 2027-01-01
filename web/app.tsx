@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "preact/hooks";
 import { Ear } from "./components/ear";
 import { Fretboard } from "./components/fretboard";
 import { GuitarCheck } from "./components/guitar-check";
+import { Scenery } from "./components/scenery";
 import { Sidebar } from "./components/sidebar";
 import { Today } from "./components/today";
 import { Tuner } from "./components/tuner";
@@ -19,22 +20,27 @@ import { type Page, usePage } from "./lib/page";
 import { PracticeLog } from "./lib/practice-log";
 import { useStore } from "./lib/store";
 import { TunerSession } from "./lib/tuner-session";
+import { useScene } from "./lib/use-scene";
 
 function App() {
   const page = usePage();
+  const scene = useScene();
   const { guitar, log, tuner, check, find, lessons, echo } = useMemo(createSessions, []);
   useEffect(() => void log.load(), [log]);
   const running = useRunning(page, { find, lessons, echo });
   return (
     <div class="app">
       {running ? null : <Sidebar page={page} />}
-      <main>
-        {page === "today" ? <Today guitar={guitar} tuner={tuner} find={find} /> : null}
-        {page === "fretboard" ? <Fretboard guitar={guitar} session={find} /> : null}
-        {page === "ear" ? <Ear guitar={guitar} lessons={lessons} echo={echo} /> : null}
-        {page === "tuner" ? <Tuner guitar={guitar} session={tuner} /> : null}
-        {page === "check" ? <GuitarCheck guitar={guitar} session={check} /> : null}
-      </main>
+      <div class="frame-page">
+        {running ? null : <Scenery scene={scene} />}
+        <main>
+          {page === "today" ? <Today guitar={guitar} tuner={tuner} find={find} /> : null}
+          {page === "fretboard" ? <Fretboard guitar={guitar} session={find} /> : null}
+          {page === "ear" ? <Ear guitar={guitar} lessons={lessons} echo={echo} /> : null}
+          {page === "tuner" ? <Tuner guitar={guitar} session={tuner} /> : null}
+          {page === "check" ? <GuitarCheck guitar={guitar} session={check} /> : null}
+        </main>
+      </div>
     </div>
   );
 }

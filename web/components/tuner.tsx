@@ -6,6 +6,7 @@ import { IN_TUNE_CENTS, type TunerState } from "../lib/tuner";
 import type { TunerSession } from "../lib/tuner-session";
 import { tunerHeadline, tuningLine } from "../lib/words";
 import { Connect, useConnected } from "./connect";
+import { PageHead } from "./page-head";
 import { TuningNeedle } from "./tuning-needle";
 
 export function Tuner({ guitar, session }: { guitar: Guitar; session: TunerSession }) {
@@ -15,11 +16,13 @@ export function Tuner({ guitar, session }: { guitar: Guitar; session: TunerSessi
     return <Connect guitar={guitar} />;
   }
   return (
-    <section class="tuner">
-      <h1 aria-live="polite">{tunerHeadline(state)}</h1>
-      <Reading state={state} />
-      <Strings state={state} onChoose={(string) => session.choose(string)} />
-    </section>
+    <div class="page">
+      <PageHead name="Tuner" title={tunerHeadline(state)} />
+      <section class="panel tuner">
+        <Reading state={state} />
+        <Strings state={state} onChoose={(string) => session.choose(string)} />
+      </section>
+    </div>
   );
 }
 

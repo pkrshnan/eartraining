@@ -12,6 +12,7 @@ import { useStore } from "../lib/store";
 import { Problem } from "./connect";
 import { EchoPhrase } from "./echo-phrase";
 import { LessonQuestion } from "./lesson-question";
+import { PageHead } from "./page-head";
 
 interface Props {
   guitar: Guitar;
@@ -47,14 +48,17 @@ export function Ear({ guitar, lessons, echo }: Props) {
     }
   };
   return (
-    <>
-      <section>
-        <h1>{headline(results)}</h1>
+    <div class="page">
+      <PageHead name="Ear" title={headline(results)}>
         <Problem text={problem} />
-        {attempts === null ? null : <Steps attempts={attempts} onBegin={begin} />}
-      </section>
+      </PageHead>
+      {attempts === null ? null : (
+        <section class="panel">
+          <Steps attempts={attempts} onBegin={begin} />
+        </section>
+      )}
       <Sounds memories={remember(attempts ?? [])} />
-    </>
+    </div>
   );
 }
 
@@ -139,7 +143,7 @@ function StepDetail({ step, passed, onBegin }: DetailProps) {
 
 function Sounds({ memories }: { memories: Map<string, Memory> }) {
   return (
-    <section>
+    <section class="panel">
       <div class="heading">
         <h2>Notes you know by ear</h2>
         <span>Missed ones turn up more often</span>

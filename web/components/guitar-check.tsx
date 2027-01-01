@@ -10,6 +10,7 @@ import { useStore } from "../lib/store";
 import { delayLine, headline, heardLine, scoreLine, wrongLine } from "../lib/words";
 import { Connect, Problem, useConnected } from "./connect";
 import { type Mark, Neck } from "./neck";
+import { PageHead } from "./page-head";
 import { TuningNeedle } from "./tuning-needle";
 
 export function GuitarCheck({ guitar, session }: { guitar: Guitar; session: CheckSession }) {
@@ -20,20 +21,20 @@ export function GuitarCheck({ guitar, session }: { guitar: Guitar; session: Chec
     return <Connect guitar={guitar} />;
   }
   return (
-    <>
-      <section class="now">
+    <div class="page">
+      <PageHead name="Guitar check" title={headline(view.check)} />
+      <section class="panel now">
         <Playing check={view.check} note={input.note} />
         <Readings input={input} view={view} onPick={(id) => void guitar.connect(id)} />
       </section>
       <Results view={view} session={session} />
-    </>
+    </div>
   );
 }
 
 function Playing({ check, note }: { check: Check; note: SoundingNote | null }) {
   return (
     <div>
-      <h1 aria-live="polite">{headline(check)}</h1>
       <div class={note?.sounding === true ? "hero" : "hero faded"}>
         {note === null ? "–" : fullName(note.midi)}
       </div>
@@ -125,7 +126,7 @@ function Results({ view, session }: { view: CheckView; session: CheckSession }) 
   const { right, checked } = score(check);
   const label = `Guitar neck. ${checked} of 78 frets checked, ${right} heard correctly.`;
   return (
-    <section>
+    <section class="panel">
       <div class="heading">
         <h2>{scoreLine(check)}</h2>
         <span>

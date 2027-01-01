@@ -6,7 +6,7 @@ export const PURE = [
   "src/attempt.ts",
   "web/audio/{delay,fine-pitch,level,note-tracker,pluck,ringing,soft-pick}.ts",
   "web/lib/{base,check,ear-steps,echo,echo-words,find,find-words,key-lesson,keys,lesson}.ts",
-  "web/lib/{match-lesson,notes,review,sound-lesson,sounds,tuner,words}.ts",
+  "web/lib/{match-lesson,notes,review,scene-art,sound-lesson,sounds,tuner,words}.ts",
 ];
 
 const IMPURE_MODULES = /^(bun(:.*)?|node:(?!crypto$).*)$/;

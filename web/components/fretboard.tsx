@@ -9,6 +9,7 @@ import { useStore } from "../lib/store";
 import { Problem } from "./connect";
 import { FindRun } from "./find-run";
 import { type Mark, Neck } from "./neck";
+import { PageHead } from "./page-head";
 
 const ALL_NOTES = STRINGS.length * 12;
 
@@ -21,21 +22,23 @@ export function Fretboard({ guitar, session }: { guitar: Guitar; session: FindSe
   }
   if (attempts === null) {
     return (
-      <section>
-        <Problem text={problem} />
-      </section>
+      <div class="page">
+        <PageHead name="Fretboard" title="Find every note.">
+          <Problem text={problem} />
+        </PageHead>
+      </div>
     );
   }
   const progress = progressOf(attempts);
   return (
-    <>
+    <div class="page">
       {run === null ? (
         <Start progress={progress} problem={problem} session={session} />
       ) : (
         <Finished attempts={attempts} run={run} problem={problem} onDone={() => session.stop()} />
       )}
       <Known progress={progress} />
-    </>
+    </div>
   );
 }
 
@@ -50,8 +53,7 @@ function Start({ progress, problem, session }: StartProps) {
   const first = memories.size === 0;
   const learn = next === null ? null : `Every ${noteName(next)}`;
   return (
-    <section>
-      <h1>{practiceLine(progress)}</h1>
+    <PageHead name="Fretboard" title={practiceLine(progress)}>
       <p>
         {first
           ? "12 notes, about a minute. It decides what comes back for review."
@@ -80,7 +82,7 @@ function Start({ progress, problem, session }: StartProps) {
           </button>
         )}
       </div>
-    </section>
+    </PageHead>
   );
 }
 
@@ -93,25 +95,28 @@ interface FinishedProps {
 
 function Finished({ attempts, run, problem, onDone }: FinishedProps) {
   return (
-    <section>
-      <h1>{resultLine(run)}</h1>
-      <Problem text={problem} />
-      <ul class="answers">
-        {firstAnswers(run).map(({ prompt, right }) => (
-          <li key={itemOf(prompt)} class={right ? "right" : "missed"}>
-            <span>{shortName(prompt)}</span>
-            <small>
-              {right ? "Right" : "Missed"}, back {backIn(attempts, prompt)}
-            </small>
-          </li>
-        ))}
-      </ul>
-      <div class="buttons">
-        <button type="button" class="primary" onClick={onDone}>
-          Done
-        </button>
-      </div>
-    </section>
+    <>
+      <PageHead name="Fretboard" title={resultLine(run)}>
+        <Problem text={problem} />
+        <div class="buttons">
+          <button type="button" class="primary" onClick={onDone}>
+            Done
+          </button>
+        </div>
+      </PageHead>
+      <section class="panel">
+        <ul class="answers">
+          {firstAnswers(run).map(({ prompt, right }) => (
+            <li key={itemOf(prompt)} class={right ? "right" : "missed"}>
+              <span>{shortName(prompt)}</span>
+              <small>
+                {right ? "Right" : "Missed"}, back {backIn(attempts, prompt)}
+              </small>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }
 
@@ -119,10 +124,12 @@ function Known({ progress: { memories } }: { progress: Progress }) {
   const found = [...memories.values()].filter(({ streak }) => streak > 0).length;
   const line = `${found} of ${ALL_NOTES} notes found in time`;
   return (
-    <section>
+    <section class="panel">
       <div class="heading">
         <h2>{line}</h2>
-        <span>Green: right in two sessions or more. Blue: right once. Red: missed.</span>
+        <span>
+          Green: right in two sessions or more. Yellow ring: right once. Red ring: missed.
+        </span>
       </div>
       <Neck label={`Guitar neck. ${line}.`} mark={(position) => markFor(memories, position)} />
     </section>

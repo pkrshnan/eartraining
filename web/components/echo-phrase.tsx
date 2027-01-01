@@ -39,7 +39,7 @@ function Phrase({ session, run }: Omit<Props, "guitar">) {
   const right = run.results.filter(Boolean).length;
   return (
     <>
-      <div class="phrase">
+      <div class="panel phrase">
         <div>
           <h1 aria-live="polite">{echoLine(run)}</h1>
           <p>{echoPlace(run)}</p>
@@ -68,7 +68,9 @@ function Phrase({ session, run }: Omit<Props, "guitar">) {
         </div>
         {finding ? null : <Lanes run={run} />}
       </div>
-      <Neck label="Guitar neck with the notes of this level" mark={(at) => markFor(run, at)} />
+      <div class="panel">
+        <Neck label="Guitar neck with the notes of this level" mark={(at) => markFor(run, at)} />
+      </div>
       <footer>
         <span>{right} right first time</span>
         <span />

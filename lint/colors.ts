@@ -1,6 +1,9 @@
 import { isCode, lineOf, type Repo, type Violation, walk } from "./repo";
 
-export const PALETTES: Record<string, string> = {};
+export const PALETTES: Record<string, string> = {
+  "web/lib/scene-art.ts": "the paintings",
+  "web/lib/scene.ts": "each scene's neutrals and accent",
+};
 
 const HEX = /^["'`]#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})["'`]$/i;
 

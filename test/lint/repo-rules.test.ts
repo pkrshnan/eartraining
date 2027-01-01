@@ -96,6 +96,7 @@ test("the web app can't reach a server module through what it imports", () => {
 test("colours come from a palette file", () => {
   const files = {
     "web/components/a.tsx": 'const a = "#FFF";\nconst b = "#/lists";',
+    "web/lib/scene.ts": 'const a = "#FFFFFF";',
   };
 
   expect(lines(colorViolations, files)).toEqual(["web/components/a.tsx:1"]);

@@ -47,11 +47,13 @@ function Asking({ session, run }: Omit<Props, "guitar">) {
         <Score answers={firstAnswers(run)} />
       </div>
       <Problem text={problem} />
-      <Neck
-        label={prompt === undefined ? "Guitar neck" : `Guitar neck. Find ${promptName(prompt)}.`}
-        active={prompt?.string}
-        mark={(position) => markFor(run, position)}
-      />
+      <div class="panel">
+        <Neck
+          label={prompt === undefined ? "Guitar neck" : `Guitar neck. Find ${promptName(prompt)}.`}
+          active={prompt?.string}
+          mark={(position) => markFor(run, position)}
+        />
+      </div>
       <footer>
         <span aria-live="polite">{listenLine(run)}</span>
         <div class="buttons">

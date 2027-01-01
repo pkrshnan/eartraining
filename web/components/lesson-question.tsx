@@ -48,11 +48,13 @@ function Asking({ session, lesson, run }: Omit<Props, "guitar">) {
         <p>{small}</p>
       </div>
       <Problem text={problem} />
-      <Neck
-        label={`Guitar neck. ${big}`}
-        active={question.string ?? undefined}
-        mark={(position) => lesson.mark(run, question, position)}
-      />
+      <div class="panel">
+        <Neck
+          label={`Guitar neck. ${big}`}
+          active={question.string ?? undefined}
+          mark={(position) => lesson.mark(run, question, position)}
+        />
+      </div>
       <footer>
         <span>{run.results.filter(Boolean).length} right</span>
         <div class="buttons">

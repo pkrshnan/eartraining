@@ -928,7 +928,7 @@ h3 {
   }
 
   nav a {
-    flex: 1;
+    flex: auto;
     height: 54px;
     padding: 0;
     border-radius: 0;

@@ -1,5 +1,3 @@
-// Remembers the last few seconds of sound, so a note can be saved after it has been recognised.
-
 import type { AudioChunk } from "./capture";
 
 export class Recorder {
@@ -20,7 +18,6 @@ export class Recorder {
     this.end = at + samples.length;
   }
 
-  /** The sound from one point on the audio clock to another; zeros where it has none. */
   between(from: number, to: number): Float32Array<ArrayBuffer> {
     const out = new Float32Array(Math.max(0, to - from));
     const oldest = Math.max(0, this.end - this.ring.length);
@@ -32,7 +29,6 @@ export class Recorder {
   }
 }
 
-/** A 16-bit mono WAV file. */
 export function toWav(samples: Float32Array, sampleRate: number): ArrayBuffer {
   const bytes = samples.length * 2;
   const view = new DataView(new ArrayBuffer(44 + bytes));

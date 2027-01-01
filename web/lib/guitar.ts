@@ -1,5 +1,3 @@
-// The guitar input, shared by every page: opens it, listens, and says what is sounding.
-
 import {
   type AudioChunk,
   createAudio,
@@ -15,7 +13,6 @@ import { Store } from "./store";
 export interface SoundingNote {
   midi: number;
   cents: number;
-  /** False once it has faded. The note is kept so there's time to read it. */
   sounding: boolean;
 }
 
@@ -24,7 +21,6 @@ export interface GuitarView {
   problem: string | null;
   input: { label: string; deviceId: string };
   inputs: { label: string; deviceId: string }[];
-  /** The loudest peak of the last few seconds. */
   peakDb: number;
   noiseDb: number;
   note: SoundingNote | null;
@@ -37,7 +33,6 @@ export interface Sound {
   audio: AudioContext;
 }
 
-/** The front jack on a Scarlett Solo. The browser's default is often the microphone input. */
 const GUITAR_INPUT = /input 1|inst/i;
 const PEAK_FALL_DB = 0.15;
 const STEADY_CHUNKS = 3;
@@ -72,7 +67,6 @@ export class Guitar {
     }
   }
 
-  /** Calls back with each chunk of sound until the returned function is called. */
   listen(listener: (sound: Sound) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -89,7 +83,7 @@ export class Guitar {
     this.store.set({ input: { label: opened.label, deviceId: opened.deviceId }, inputs });
   }
 
-  /** Moves off the microphone input when nobody chose it and the guitar input is there. */
+  // why: the browser's default input is often the microphone, not the guitar
   private async preferGuitarInput(audio: AudioContext, chosen: string | null): Promise<void> {
     const { inputs, input } = this.store.value;
     const guitar = inputs.find(({ label }) => GUITAR_INPUT.test(label));

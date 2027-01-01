@@ -1,5 +1,3 @@
-// Runs a guitar check: listens to the shared guitar input, keeps score and saves.
-
 import { type SavedCheck, saveCheck, saveClip } from "../api";
 import { type Delay, measureDelay } from "../audio/measure-delay";
 import type { HeardNote } from "../audio/note-tracker";
@@ -36,7 +34,6 @@ export class CheckSession {
 
   constructor(private readonly guitar: Guitar) {}
 
-  /** Listens until the returned function is called. Progress is kept in between. */
   start(): () => void {
     this.recorder = null;
     return this.guitar.listen((sound) => this.take(sound));
@@ -69,7 +66,6 @@ export class CheckSession {
   private take({ chunk, heard, audio }: Sound): void {
     this.recorder ??= new Recorder(audio.sampleRate);
     this.recorder.push(chunk);
-    // The sweeps would be taken for notes.
     if (heard !== null && this.store.value.delay !== "measuring") {
       this.score(heard, chunk.samples.length, audio.sampleRate);
     }
@@ -133,7 +129,6 @@ export class CheckSession {
   }
 }
 
-/** Such as "20261222-153000", in local time. */
 function sessionId(now: Date): string {
   const two = (value: number) => String(value).padStart(2, "0");
   const day = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}`;

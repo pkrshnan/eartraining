@@ -1,5 +1,3 @@
-// Says what went wrong with an audio input and what to do about it.
-
 const PROBLEMS = new Map([
   [
     "NotAllowedError",

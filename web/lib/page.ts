@@ -1,5 +1,3 @@
-// Which page is open, kept in the address so reload and the back button work.
-
 import { useEffect, useState } from "preact/hooks";
 
 export type Page = "today" | "fretboard" | "ear" | "tuner" | "check";

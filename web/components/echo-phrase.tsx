@@ -1,5 +1,3 @@
-// One phrase of Echo it: listen, play it back, and see where the two differ.
-
 import { useEffect } from "preact/hooks";
 import { type EchoRun, firstWrong, LEVELS, phraseOf } from "../lib/echo";
 import type { EchoSession } from "../lib/echo-session";
@@ -90,7 +88,6 @@ const WIDTH = 600;
 const LEFT = 64;
 const LANE = 44;
 
-/** The phrase as blocks, high notes at the top. The answer stays hidden until you've played. */
 function Lanes({ run }: { run: EchoRun }) {
   const phrase = phraseOf(run);
   const answered = run.phase === "right" || run.phase === "wrong";
@@ -155,7 +152,6 @@ function playedKind(run: EchoRun, phrase: number[], index: number): string {
   return run.played[index] === phrase[index] ? "right" : "wrong";
 }
 
-/** The level's notes under one hand position, with the answer marked once you've played. */
 function markFor(run: EchoRun, position: Position): { kind: Mark; text: string } {
   const midi = midiAt(position);
   const inReach = run.phase !== "home" && isInReach(position, run.key);

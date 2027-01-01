@@ -1,11 +1,8 @@
-// Runs the tuner on the shared guitar input.
-
 import { FinePitch } from "../audio/fine-pitch";
 import type { Guitar, Sound } from "./guitar";
 import { Store } from "./store";
 import { chooseString, hearPitch, startTuner, type TunerState } from "./tuner";
 
-/** About 23 readings a second at 48 kHz: quick to follow a peg, slow enough to read. */
 const CHUNKS_PER_READING = 4;
 
 export class TunerSession {
@@ -15,13 +12,11 @@ export class TunerSession {
 
   constructor(private readonly guitar: Guitar) {}
 
-  /** Listens until the returned function is called. The strings already tuned are kept. */
   start(): () => void {
     this.pitch = null;
     return this.guitar.listen((sound) => this.take(sound));
   }
 
-  /** Tunes one string, or whichever is played when given null. */
   choose(string: number | null): void {
     this.store.set(chooseString(this.store.value, string));
   }

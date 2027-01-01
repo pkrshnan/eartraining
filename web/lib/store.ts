@@ -1,6 +1,3 @@
-// A value that parts of the page can watch. Sound changes it about 90 times a second, so watchers
-// are told at most once per screen refresh.
-
 import { useEffect, useReducer } from "preact/hooks";
 
 export class Store<T extends object> {

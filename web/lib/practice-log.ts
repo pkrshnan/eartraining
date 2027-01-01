@@ -1,11 +1,8 @@
-// Every practice attempt, shared by the pages that practise. Loads them once and saves new ones.
-
 import { loadAttempts, saveAttempt } from "../api";
 import { type Attempt, sessionAt } from "./review";
 import { Store } from "./store";
 
 export interface LogView {
-  /** Null until they have loaded. */
   attempts: Attempt[] | null;
   problem: string | null;
 }

@@ -1,17 +1,13 @@
-// Keys: which notes belong to one, and what each is called and feels like within it.
-
 import type { TimedNote } from "../audio/player";
 import { noteName, type Position } from "./notes";
 
 export type Mode = "minor" | "major";
 
 export interface Key {
-  /** The home note, between G3 and C4 so an octave above it stays under the hand. */
   root: number;
   mode: Mode;
 }
 
-/** The notes of each key, in semitones above home. */
 export const SCALES: Record<Mode, number[]> = {
   minor: [0, 2, 3, 5, 7, 8, 10],
   major: [0, 2, 4, 5, 7, 9, 11],
@@ -54,10 +50,6 @@ export function keyName(key: Key): string {
 const LETTERS = "CDEFGAB";
 const NATURALS = [0, 2, 4, 5, 7, 9, 11];
 
-/**
- * A note's name as the key spells it. A key uses each letter once, so the 3rd of B major is D♯
- * and never E♭, though they are the same fret.
- */
 export function nameIn(key: Key, midi: number): string {
   const home = homeName(key);
   const place = SCALES[key.mode].indexOf(stepOf(midi, key));
@@ -70,18 +62,15 @@ export function nameIn(key: Key, midi: number): string {
   return `${LETTERS[letter]}${sign}`;
 }
 
-/** G♯ major would need a double sharp, so it is written as A♭ major. */
 function homeName({ root, mode }: Key): string {
   const name = noteName(root);
   return name === "G♯" && mode === "major" ? "A♭" : name;
 }
 
-/** Semitones above home, whatever the octave: 0 to 11. */
 export function stepOf(midi: number, { root }: Key): number {
   return (((midi - root) % 12) + 12) % 12;
 }
 
-/** Such as "♭3": a note's number in the key, whatever the octave. */
 export function degreeOf(midi: number, key: Key): string {
   return DEGREES[stepOf(midi, key)] ?? "";
 }
@@ -94,7 +83,6 @@ export function isInKey(midi: number, key: Key): boolean {
   return SCALES[key.mode].includes(stepOf(midi, key));
 }
 
-/** Frets around home on the D string, which hold every note of the key in one hand position. */
 export function isInReach({ fret }: Position, { root }: Key): boolean {
   const home = root - 50;
   return fret >= home - 3 && fret <= home + 1;
@@ -102,7 +90,6 @@ export function isInReach({ fret }: Position, { root }: Key): boolean {
 
 const STRUM_SECONDS = 0.03;
 
-/** The key's own chord with home in the bass, strummed. */
 export function homeChord({ root, mode }: Key, seconds: number): TimedNote[] {
   const third = mode === "minor" ? 3 : 4;
   const notes = [root - 12, root - 5, root, root + third, root + 7];

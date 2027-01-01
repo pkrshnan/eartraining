@@ -83,7 +83,6 @@ describe("behind a proxy, under a path", () => {
 
   afterAll(() => hosted.stop(true));
 
-  /** What a proxy passes on: the path without /ear, and the name people asked for. */
   function ask(path: string, host = "server.example", init: RequestInit = {}): Promise<Response> {
     return fetch(address + path, { ...init, headers: { host, ...init.headers } });
   }
@@ -97,7 +96,6 @@ describe("behind a proxy, under a path", () => {
     expect(files).toHaveLength(2);
     for (const file of files) {
       expect(file).toStartWith("/ear/");
-      // Twice, as the same file is sent to every visitor.
       for (const _ of [1, 2]) {
         const response = await ask(file?.slice("/ear".length) ?? "");
         expect(response.status).toBe(200);

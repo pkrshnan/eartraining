@@ -1,5 +1,3 @@
-// The guitar check: plays through every fret and shows whether the app hears each one.
-
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { median } from "../audio/delay";

@@ -1,13 +1,8 @@
-// A made-up plucked string for tests. Like a real one, its overtones are slightly sharp and can
-// be louder than the note itself, which is what tricks pitch detection into the wrong octave.
-
 import { frequencyOf } from "../../web/lib/notes";
 
 export interface Pluck {
   midi: number;
-  /** Seconds from the start of the recording. */
   at: number;
-  /** Loudness of the note itself against its overtones. */
   fundamental?: number;
   cents?: number;
   volume?: number;
@@ -39,7 +34,6 @@ function addPluck(
   const f0 = frequencyOf(pluck.midi + (pluck.cents ?? 0) / 100);
   const volume = pluck.volume ?? 0.15;
   const start = Math.round(pluck.at * sampleRate);
-  // The next pick stops the string, with a short tail, as it does when a string is played again.
   const end = Math.min(out.length, Math.round((until + 0.02) * sampleRate));
   for (let i = start; i < end; i++) {
     const t = (i - start) / sampleRate;

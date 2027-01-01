@@ -22,7 +22,6 @@ import { TunerSession } from "./lib/tuner-session";
 
 function App() {
   const page = usePage();
-  // Made once, so the connection and any progress survive moving between pages.
   const { guitar, log, tuner, check, find, lessons, echo } = useMemo(createSessions, []);
   useEffect(() => void log.load(), [log]);
   const running = useRunning(page, { find, lessons, echo });
@@ -42,7 +41,6 @@ function App() {
 
 type Practice = Pick<ReturnType<typeof createSessions>, "find" | "lessons" | "echo">;
 
-/** Whether something is being practised. It fills the page, so the sidebar makes way. */
 function useRunning(page: Page, { find, lessons, echo }: Practice): boolean {
   const finding = useStore(find.store).run;
   const lesson = useStore(lessons.store).run;
@@ -62,7 +60,6 @@ function useRunning(page: Page, { find, lessons, echo }: Practice): boolean {
   return page === "ear" && (learning || (echoing !== null && !over.echo));
 }
 
-/** Counts the day as practised once a run is finished. */
 function useHabit(finished: boolean): void {
   useEffect(() => {
     if (finished) {

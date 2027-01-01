@@ -1,5 +1,3 @@
-// How far a note is from being in tune: the middle line is exact, each step is 5 cents.
-
 import { describeCents } from "../lib/words";
 
 const STEPS = Array.from({ length: 21 }, (_, i) => i - 10);

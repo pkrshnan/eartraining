@@ -23,7 +23,7 @@ function playAll(run: EchoRun, midis: number[]): EchoRun {
 }
 
 function runOf(phrase: number[]): EchoRun {
-  return { ...startEcho(0, A_MINOR, []), phrases: [phrase, phrase] };
+  return { ...startEcho(0, A_MINOR, [], Math.random), phrases: [phrase, phrase] };
 }
 
 describe("echo it", () => {
@@ -50,7 +50,10 @@ describe("echo it", () => {
 
   test("even the easiest phrases can't be predicted from the last one", () => {
     const { phrases } = startEcho(0, A_MINOR, [], Math.random);
-    const longer = Array.from({ length: 20 }, () => startEcho(0, A_MINOR, []).phrases).flat();
+    const longer = Array.from(
+      { length: 20 },
+      () => startEcho(0, A_MINOR, [], Math.random).phrases,
+    ).flat();
     expect(new Set(longer.map(String)).size).toBeGreaterThan(2);
     expect(phrases.every((phrase, i) => String(phrase) !== String(phrases[i - 1]))).toBe(true);
   });
@@ -91,7 +94,7 @@ describe("echo it", () => {
   });
 
   test("a run starts by finding home, in any octave", () => {
-    const start = startEcho(0, A_MINOR, []);
+    const start = startEcho(0, A_MINOR, [], Math.random);
     expect(hearEcho(start, 60)).toMatchObject({ phase: "home", notHome: 60 });
     expect(hearEcho(start, 45).phase).toBe("playing");
   });

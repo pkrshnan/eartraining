@@ -1,5 +1,3 @@
-// The sentences Find it shows.
-
 import {
   type Answer,
   FAST_SECONDS,
@@ -25,7 +23,6 @@ export function runTitle({ kind }: Run): string {
   return { test: "Test", review: "Review", new: "New note" }[kind];
 }
 
-/** The two lines at the top: what to play, and how it went once it's played. */
 export function promptLines(attempts: Attempt[], run: Run): { big: string; small: string } {
   const prompt = run.prompts[run.at];
   const answer = run.answers[run.at];
@@ -54,7 +51,6 @@ function backLine(attempts: Attempt[], prompt: Prompt): string {
   return back === null ? "" : `Back ${back}.`;
 }
 
-/** Such as "next session" or "in 4 sessions". Null if it was never tried. */
 export function backIn(attempts: Attempt[], prompt: Prompt): string | null {
   const memory = remember(attempts).get(itemOf(prompt));
   if (memory === undefined) {
@@ -84,7 +80,6 @@ export function resultLine(run: Run): string {
   return `${right} of ${answers.length} found within ${FAST_SECONDS} seconds.`;
 }
 
-/** What to do next on the fretboard. */
 export function practiceLine({ memories, due, next }: Progress): string {
   if (memories.size === 0) {
     return "Find out which notes you already know.";

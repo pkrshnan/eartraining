@@ -1,5 +1,3 @@
-// Runs an ear lesson: plays each question, listens for your answer, and saves how it went.
-
 import { Player } from "../audio/player";
 import type { Guitar, Sound } from "./guitar";
 import {
@@ -18,7 +16,6 @@ import type { PracticeLog } from "./practice-log";
 import { remember } from "./review";
 import { Store } from "./store";
 
-/** After a wrong answer, time to hear your own note before the question plays again. */
 const REPLAY_AFTER_MS = 900;
 
 export interface LessonView {
@@ -32,7 +29,6 @@ export class LessonSession {
   private readonly player = new Player();
   private id = "";
   private session = 1;
-  /** When your turn starts, on the audio clock in samples. */
   private listenFrom = Number.POSITIVE_INFINITY;
   private waiting: ReturnType<typeof setTimeout> | undefined;
   private settling: ReturnType<typeof setTimeout> | undefined;
@@ -55,7 +51,6 @@ export class LessonSession {
     this.store.set({ lesson: null, run: null });
   }
 
-  /** Plays the question and listens, until the returned function is called. */
   start(): () => void {
     this.play();
     const stopListening = this.guitar.listen((sound) => this.take(sound));
@@ -65,7 +60,6 @@ export class LessonSession {
     };
   }
 
-  /** Plays the question. The first time, your turn starts once you've heard enough of it. */
   play(again = false): void {
     const { audio } = this.guitar;
     const now = this.current();
@@ -151,7 +145,6 @@ export class LessonSession {
   }
 
   private save(lesson: Lesson, run: LessonRun, question: Question): void {
-    // Skipping has already moved on, so count from the results rather than the place in the run.
     const index = run.results.length - 1;
     const right = run.results[index] ?? false;
     const id = `${this.id}-${index}`;

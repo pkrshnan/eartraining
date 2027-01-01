@@ -29,7 +29,7 @@ describe("find it", () => {
   });
 
   test("the test asks for two different naturals on every string", () => {
-    const prompts = testPrompts();
+    const prompts = testPrompts(Math.random);
     expect(new Set(prompts.map(itemOf)).size).toBe(12);
     for (let string = 0; string < 6; string++) {
       expect(prompts.filter((prompt) => prompt.string === string)).toHaveLength(2);

@@ -1,5 +1,3 @@
-// The first page: gets the guitar connected, then shows each note played and where else it is.
-
 import { type FindSession, progressOf } from "../lib/find-session";
 import { practiceLine } from "../lib/find-words";
 import type { Guitar, SoundingNote } from "../lib/guitar";

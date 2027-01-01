@@ -1,5 +1,3 @@
-// The bar across the top of a run: stop, what it is, and how far along.
-
 interface Props {
   title: string;
   done: number;

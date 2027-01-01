@@ -1,5 +1,3 @@
-// Runs Echo it: plays each phrase, listens to you play it back, and saves how it went.
-
 import { Player, type TimedNote } from "../audio/player";
 import {
   countAsRight,
@@ -21,11 +19,9 @@ import { Store } from "./store";
 
 const NOTE_SECONDS = 0.6;
 const LAST_NOTE_SECONDS = 1.2;
-/** The home chord that sets the key. */
 const KEY_SECONDS = 1.8;
 const RIGHT_SHOWN_MS = 1500;
 const HOME_SHOWN_MS = 900;
-/** Playing within this time of a wrong answer is the end of that try, not a new one. */
 const RETRY_AFTER_SECONDS = 0.6;
 
 export class EchoSession {
@@ -34,7 +30,6 @@ export class EchoSession {
   private readonly player = new Player();
   private id = "";
   private session = 1;
-  /** When your turn starts, on the audio clock in samples. */
   private listenFrom = Number.POSITIVE_INFINITY;
   private waiting: ReturnType<typeof setTimeout> | undefined;
 
@@ -48,7 +43,12 @@ export class EchoSession {
     this.id = `echo-${Date.now()}`;
     this.session = this.log.session();
     this.store.set({
-      run: startEcho(level, randomKey(Math.random, "minor"), weakSounds(memories, "minor")),
+      run: startEcho(
+        level,
+        randomKey(Math.random, "minor"),
+        weakSounds(memories, "minor"),
+        Math.random,
+      ),
     });
   }
 
@@ -58,7 +58,6 @@ export class EchoSession {
     this.store.set({ run: null });
   }
 
-  /** Plays the home chord and listens, until the returned function is called. */
   start(): () => void {
     this.playHome();
     const stopListening = this.guitar.listen((sound) => this.take(sound));
@@ -69,7 +68,6 @@ export class EchoSession {
     };
   }
 
-  /** Plays the home chord alone, for finding its home note. */
   playHome(): void {
     const { audio } = this.guitar;
     const { run } = this.store.value;
@@ -79,7 +77,6 @@ export class EchoSession {
     }
   }
 
-  /** Plays the phrase, after the key's chord if asked, then it's your turn. */
   playPhrase(withKey = false): void {
     const { audio } = this.guitar;
     const { run } = this.store.value;
@@ -93,7 +90,6 @@ export class EchoSession {
       ...(withKey ? homeChord(run.key, KEY_SECONDS - 0.3) : []),
       ...timed(phrase, lead),
     ]);
-    // Your turn starts once the last note has begun, so there's no need to wait for it to fade.
     const turn = start + lead + (phrase.length - 1) * NOTE_SECONDS + NOTE_SECONDS / 2;
     this.listenFrom = turn * audio.sampleRate;
     this.store.set({ run: { ...run, phase: "playing", played: [] } });
@@ -144,13 +140,11 @@ export class EchoSession {
 
   private answerHome(after: EchoRun | null): void {
     if (after?.phase === "playing") {
-      // Leaves a moment to hear home before the first phrase.
       this.waiting = setTimeout(() => this.playPhrase(true), HOME_SHOWN_MS);
     }
   }
 
   private finishTry(before: EchoRun, after: EchoRun): void {
-    // Only the first try at a phrase is saved. Later ones are practice.
     if (before.results.length < after.results.length) {
       this.saveAll(after, after.played, after.phase === "right");
     }
@@ -169,7 +163,6 @@ export class EchoSession {
     this.playPhrase();
   }
 
-  /** Saves the phrase, and each of its notes as a sound that was heard rightly or not. */
   private saveAll(run: EchoRun, played: number[], right: boolean): void {
     this.savePhrase(run, right);
     const phrase = phraseOf(run);

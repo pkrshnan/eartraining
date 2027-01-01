@@ -1,13 +1,9 @@
-// Plays a few sweeps and listens for them. The Scarlett offers a loopback input that carries
-// what the computer is playing, so no cable is needed; without one, the current input is used.
-
 import { type AudioChunk, listInputs, openInput } from "./capture";
 import { findSweep, makeSweep, median } from "./delay";
 import { Recorder } from "./recorder";
 
 export interface Delay {
   ms: number;
-  /** The gap between the shortest and longest of the tries. */
   spreadMs: number;
   tries: number;
   input: string;
@@ -15,9 +11,9 @@ export interface Delay {
 
 const TRIES = 5;
 const LISTEN_SECONDS = 0.5;
+// why: the Scarlett has a loopback input carrying what the computer plays
 const LOOPBACK = /scarlett.*(monitor|loopback)/i;
 
-/** Null when the sweep never came back, usually because the input can't hear the output. */
 export async function measureDelay(audio: AudioContext, inputId: string): Promise<Delay | null> {
   const recorder = new Recorder(audio.sampleRate, 2);
   const loopback = (await listInputs()).find((device) => LOOPBACK.test(device.label));

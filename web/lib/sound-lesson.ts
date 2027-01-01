@@ -1,5 +1,3 @@
-// Lesson 3: hear a note against home and know its number, from how it feels.
-
 import type { TimedNote } from "../audio/player";
 import {
   degreeOf,
@@ -22,7 +20,6 @@ export const SOUND_QUESTIONS = 10;
 const CHORD_SECONDS = 1.3;
 const FOCUS_WEIGHT = 3;
 
-/** The numbers used at each level: the chord, the pentatonic, then the whole key. */
 const LEVEL_STEPS: Record<Mode, number[][]> = {
   minor: [[0, 3, 7], [0, 3, 5, 7, 10], SCALES.minor],
   major: [[0, 4, 7], [0, 2, 4, 7, 9], SCALES.major],
@@ -81,7 +78,6 @@ export const soundLesson: Lesson = {
   },
 };
 
-/** The note again, then home, so you hear where it wanted to go. */
 function resolve({ key, target }: Question): TimedNote[] {
   const home = stepOf(target, key) > 7 ? key.root + 12 : key.root;
   return [

@@ -1,5 +1,3 @@
-// The fretboard page: what to practise next, and a map of the notes you know.
-
 import { useEffect } from "preact/hooks";
 import { FAST_SECONDS, firstAnswers, isOver, itemOf, type Run } from "../lib/find";
 import { type FindSession, type Progress, progressOf } from "../lib/find-session";
@@ -17,7 +15,6 @@ const ALL_NOTES = STRINGS.length * 12;
 export function Fretboard({ guitar, session }: { guitar: Guitar; session: FindSession }) {
   const { run } = useStore(session.store);
   const { attempts, problem } = useStore(session.log.store);
-  // Leaving the page ends the run. What was answered is already saved.
   useEffect(() => () => session.stop(), [session]);
   if (run !== null && !isOver(run)) {
     return <FindRun guitar={guitar} session={session} run={run} />;

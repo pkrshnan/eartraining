@@ -1,5 +1,3 @@
-// One run of Find it, filling the page: a note to find, the neck, and how it's going.
-
 import { useEffect } from "preact/hooks";
 import { median } from "../audio/delay";
 import { type Answer, firstAnswers, isAnswered, itemOf, type Run } from "../lib/find";
@@ -105,7 +103,6 @@ function markFor(run: Run, position: Position): { kind: Mark; text: string } {
   if (prompt !== undefined && itemOf(prompt) === item && !isAnswered(run)) {
     return run.shown ? { kind: "asked", text } : none;
   }
-  // When learning one note, the places already found stay up so its pattern shows.
   const visible = run.kind === "new" ? run.answers : run.answers.slice(run.at);
   const answer = visible.findLast((each) => itemOf(each.prompt) === item);
   if (answer === undefined) {

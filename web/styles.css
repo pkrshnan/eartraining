@@ -1,7 +1,3 @@
-/* Values come from the design canvas, which follows dashboardify (docs/design). */
-
-/* Bricolage Grotesque (SIL OFL, web/fonts/OFL.txt), weights 200–800 with optical size, bundled
-   so every device draws the same font. Split as Google Fonts does: Latin, then accented Latin. */
 @font-face {
   font-family: "Bricolage Grotesque";
   src: url("./fonts/bricolage-latin.woff2") format("woff2");
@@ -39,6 +35,7 @@
   --gutter: 64px;
   --type-footnote: 13px;
   --type-body: 15px;
+  --type-step: 17px;
   --type-title: 22px;
   --type-display: 34px;
   --type-hero: 64px;
@@ -736,7 +733,6 @@ dd {
   gap: 64px;
 }
 
-/* Room for two lines, so the page doesn't jump when the answer is longer than the question. */
 .phrase h1 {
   min-height: 2.6em;
 }
@@ -752,7 +748,7 @@ dd {
 
 .degree {
   fill: var(--text);
-  font-size: 17px;
+  font-size: var(--type-step);
 }
 
 .quiet {
@@ -820,7 +816,7 @@ h3 {
 
 .step-name strong {
   color: var(--text);
-  font-size: 17px;
+  font-size: var(--type-step);
   font-weight: 500;
 }
 
@@ -848,5 +844,5 @@ h3 {
 
 .question p {
   margin-top: 12px;
-  font-size: 17px;
+  font-size: var(--type-step);
 }

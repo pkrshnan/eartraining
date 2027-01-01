@@ -1,13 +1,10 @@
-// Measures pitch closely enough to tune by. Stiff strings have sharp overtones, which pull the
-// usual detector sharp, so this finds the note first and then times its lowest partial alone.
-
+// why: stiff strings have sharp overtones, which pull the usual detector sharp
 import { createPitchDetector, type DetectPitch } from "./pitch";
 
 const SPAN = 4096;
 const HOP = 2048;
 const HELD = SPAN + HOP;
 const MIN_CLARITY = 0.9;
-/** If the two methods differ by more than this, the lowest partial is too weak to trust. */
 const MAX_CORRECTION_CENTS = 40;
 
 const FADE = Float32Array.from(
@@ -28,7 +25,6 @@ export class FinePitch {
     this.held.set(chunk, HELD - chunk.length);
   }
 
-  /** The pitch of the last eighth of a second in Hz, or null if there is no clear note. */
   read(): number | null {
     const { frequency, clarity } = this.detect(this.held.subarray(HOP), this.sampleRate);
     if (clarity < MIN_CLARITY || frequency <= 0) {
@@ -39,7 +35,6 @@ export class FinePitch {
     return correction < MAX_CORRECTION_CENTS ? fine : frequency;
   }
 
-  /** How far the partial's phase moves between two overlapping stretches gives its frequency. */
   private lowestPartial(guess: number): number {
     const step = (2 * Math.PI * guess) / this.sampleRate;
     const moved = this.phase(HOP, step) - this.phase(0, step) - step * HOP;
